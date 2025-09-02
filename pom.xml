@@ -13,14 +13,12 @@
 	<version>0.0.1</version>
 	<name>currency</name>
 	<description>Currency Exchange Rates Provider Service</description>
-
 	<properties>
-		<java.version>21</java.version>
+        <java.version>21</java.version>
         <jacoco.version>0.7.7.201606060606</jacoco.version>
         <chechstyle.version>3.0.0</chechstyle.version>
         <pmd.version>3.23.0</pmd.version>
 	</properties>
-
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -30,7 +28,6 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
-
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
