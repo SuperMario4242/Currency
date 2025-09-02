@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: currency
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/mydb
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
