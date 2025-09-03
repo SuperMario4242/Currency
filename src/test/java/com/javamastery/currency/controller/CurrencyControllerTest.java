@@ -31,8 +31,8 @@ public class CurrencyControllerTest {
   @Test
   void testGetCurrency() throws Exception {
     CurrencyResponse response = CurrencyResponse.builder()
-        .status(true)
-        .timestamps(System.currentTimeMillis() / 1000)
+        .success(true)
+        .timestamp(System.currentTimeMillis() / 1000)
         .base("USD")
         .date(LocalDate.now())
         .rates(Map.of(

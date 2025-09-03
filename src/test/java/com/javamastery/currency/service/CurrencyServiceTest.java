@@ -18,7 +18,7 @@ public class CurrencyServiceTest {
     CurrencyResponse currencyResponse = service.getCurrencies();
 
     assertNotNull(currencyResponse);
-    assertTrue(currencyResponse.status());
+    assertTrue(currencyResponse.success());
     assertEquals("USD", currencyResponse.base());
     assertEquals(LocalDate.now(), currencyResponse.date());
 
@@ -30,7 +30,7 @@ public class CurrencyServiceTest {
     assertEquals(0.719154, rates.get("GBP"));
 
     long now = System.currentTimeMillis() / 1000;
-    long diff = Math.abs(currencyResponse.timestamps() - now);
+    long diff = Math.abs(currencyResponse.timestamp() - now);
     assertTrue(diff < 5, "Timestamp should be close to current time");
   }
 

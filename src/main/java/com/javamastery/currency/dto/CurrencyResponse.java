@@ -5,6 +5,6 @@ import java.util.Map;
 import lombok.Builder;
 
 @Builder
-public record CurrencyResponse(boolean status, Long timestamps, String base, LocalDate date, Map<String, Double> rates) {
+public record CurrencyResponse(boolean success, Long timestamp, String base, LocalDate date, Map<String, Double> rates) {
 
 }

@@ -17,8 +17,8 @@ public class CurrencyService {
     rates.put("GBP", 0.719154);
 
     return CurrencyResponse.builder()
-        .status(true)
-        .timestamps(System.currentTimeMillis()/1000)
+        .success(true)
+        .timestamp(System.currentTimeMillis()/1000)
         .base("USD")
         .date(LocalDate.now())
         .rates(rates).build();
