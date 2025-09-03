@@ -4,10 +4,13 @@ import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
 import java.time.LocalDate;
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.when;
@@ -25,12 +28,11 @@ public class CurrencyControllerTest {
   @Autowired
   private MockMvc mockMvc;
 
-  @MockBean
+  @MockitoBean
   private CurrencyService currencyService;
 
   @Test
   void testGetCurrency() throws Exception {
-
     CurrencyResponse response = CurrencyResponse.builder()
         .status(true)
         .timestamps(System.currentTimeMillis() / 1000)
@@ -64,6 +66,7 @@ public class CurrencyControllerTest {
         .andExpect(status().isOk())
         .andExpect(content().string("Currency with id: 1"));
   }
+
   @Test
   void testAddCurrency() throws Exception {
     when(currencyService.addCurrency("USD")).thenReturn("Currency USD added successfully");
@@ -72,6 +75,7 @@ public class CurrencyControllerTest {
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD added successfully"));
   }
+
   @Test
   void testUpdateCurrency() throws Exception {
     when(currencyService.updateCurrency("USD")).thenReturn("Currency USD updated successfully");
@@ -79,6 +83,7 @@ public class CurrencyControllerTest {
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD updated successfully"));
   }
+
   @Test
   void testDeleteCurrency() throws Exception {
     when(currencyService.deleteCurrency("USD")).thenReturn("Currency USD deleted successfully");
