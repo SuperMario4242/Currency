@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class CurrencyService {
 
-
   public CurrencyResponse getCurrencies() {
     Map<String, Double> rates = new HashMap<>();
     rates.put("CAD", 1.260046);
