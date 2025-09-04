@@ -1,15 +1,9 @@
 package com.javamastery.currency.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 
 import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
-import java.time.LocalDate;
-import java.util.Currency;
-import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +25,7 @@ public class CurrencyController {
   private final CurrencyService currencyService;
 
   @GetMapping
-  public Set<CurrencyResponse> getCurrencies() throws JsonProcessingException {
+  public Set<CurrencyResponse> getCurrencies() {
     log.info("class CurrencyController method Get currencies");
     return currencyService.getCurrencies();
   }
