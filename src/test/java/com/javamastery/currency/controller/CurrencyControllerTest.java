@@ -1,9 +1,16 @@
 package com.javamastery.currency.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
 import java.time.LocalDate;
+import java.util.Currency;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -16,14 +23,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@Slf4j
 @WebMvcTest(CurrencyController.class)
 public class CurrencyControllerTest {
 
   @Autowired
   private MockMvc mockMvc;
+
 
   @MockitoBean
   private CurrencyService currencyService;
@@ -33,7 +41,7 @@ public class CurrencyControllerTest {
     CurrencyResponse response = CurrencyResponse.builder()
         .success(true)
         .timestamp(System.currentTimeMillis() / 1000)
-        .base("USD")
+        .base(Currency.getInstance("USD"))
         .date(LocalDate.now())
         .rates(Map.of(
             "CAD", 1.260046,
@@ -43,15 +51,18 @@ public class CurrencyControllerTest {
         ))
         .build();
 
-    when(currencyService.getCurrencies()).thenReturn(response);
+    Set<CurrencyResponse> currencies = new HashSet<>();
+    currencies.add(response);
+
+    ObjectMapper mapper = new ObjectMapper();
+    mapper.registerModule(new JavaTimeModule());
+    mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    String jsonResponse = mapper.writeValueAsString(currencies);
+
+    when(currencyService.getCurrencies()).thenReturn(currencies);
     mockMvc.perform(get("/api/v1/currency"))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.base").value("USD"))
-        .andExpect(jsonPath("$.date").value(LocalDate.now().toString()))
-        .andExpect(jsonPath("$.rates.CAD").value(1.260046))
-        .andExpect(jsonPath("$.rates.CHF").value(0.933058))
-        .andExpect(jsonPath("$.rates.EUR").value(0.806942))
-        .andExpect(jsonPath("$.rates.GBP").value(0.719154));
+        .andExpect(content().json(jsonResponse));
   }
 
   @Test
@@ -68,7 +79,7 @@ public class CurrencyControllerTest {
   void testAddCurrency() throws Exception {
     when(currencyService.addCurrency("USD")).thenReturn("Currency USD added successfully");
 
-    mockMvc.perform(post("/api/v1/currency/add").param("currency", "USD"))
+    mockMvc.perform(post("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD added successfully"));
   }
@@ -76,7 +87,7 @@ public class CurrencyControllerTest {
   @Test
   void testUpdateCurrency() throws Exception {
     when(currencyService.updateCurrency("USD")).thenReturn("Currency USD updated successfully");
-    mockMvc.perform(put("/api/v1/currency/update").param("currency", "USD"))
+    mockMvc.perform(put("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD updated successfully"));
   }
@@ -84,7 +95,7 @@ public class CurrencyControllerTest {
   @Test
   void testDeleteCurrency() throws Exception {
     when(currencyService.deleteCurrency("USD")).thenReturn("Currency USD deleted successfully");
-    mockMvc.perform(delete("/api/v1/currency/delete").param("currency", "USD"))
+    mockMvc.perform(delete("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD deleted successfully"));
   }
