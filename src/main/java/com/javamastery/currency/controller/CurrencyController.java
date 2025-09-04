@@ -1,7 +1,5 @@
 package com.javamastery.currency.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
 import java.util.Set;
