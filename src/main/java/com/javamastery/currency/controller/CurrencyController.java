@@ -1,9 +1,10 @@
 package com.javamastery.currency.controller;
 
+import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
 import java.util.Set;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/currency")
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class CurrencyController {
 
@@ -35,19 +36,19 @@ public class CurrencyController {
   }
 
   @PostMapping
-  public String addCurrency(@RequestParam String currency) {
+  public String addCurrency(@RequestParam CurrencyEnum currency) {
     log.info("class CurrencyController method addCurrency");
     return currencyService.addCurrency(currency);
   }
 
   @PutMapping
-  public String updateCurrency(@RequestParam String currency) {
+  public String updateCurrency(@RequestParam CurrencyEnum currency) {
     log.info("class CurrencyController method updateCurrency");
     return currencyService.updateCurrency(currency);
   }
 
   @DeleteMapping
-  public String deleteCurrency(@RequestParam String currency) {
+  public String deleteCurrency(@RequestParam CurrencyEnum currency) {
     log.info("class CurrencyController method deleteCurrency: ");
     return currencyService.deleteCurrency(currency);
   }

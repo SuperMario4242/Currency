@@ -24,6 +24,10 @@
     <commons-io.version>2.14.0</commons-io.version>
     <spring-cloud-contract-wiremock.version>4.1.2</spring-cloud-contract-wiremock.version>
     <wiremock.version>3.12.1</wiremock.version>
+    <testcontainers.version>1.21.3</testcontainers.version>
+    <wiremock-testcontainers-module.version>1.0-alpha-15</wiremock-testcontainers-module.version>
+    <junit-jupiter.version>5.11.0</junit-jupiter.version>
+    <commons-compress.version>1.27.1</commons-compress.version>
   </properties>
   <dependencies>
     <dependency>
@@ -65,9 +69,10 @@
       <version>${apache.commoms.version}</version>
     </dependency>
     <dependency>
-      <groupId>org.wiremock.integrations</groupId>
-      <artifactId>wiremock-spring-boot</artifactId>
-      <version>${wiremock-spring-boot.version}</version>
+      <groupId>org.wiremock</groupId>
+      <artifactId>wiremock</artifactId>
+      <version>${wiremock.version}</version>
+      <scope>test</scope>
       <exclusions>
         <exclusion>
           <groupId>commons-io</groupId>
@@ -81,18 +86,6 @@
       <version>${commons-io.version}</version>
     </dependency>
     <dependency>
-      <groupId>org.springframework.cloud</groupId>
-      <artifactId>spring-cloud-contract-wiremock</artifactId>
-      <version>${spring-cloud-contract-wiremock.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.wiremock</groupId>
-      <artifactId>wiremock</artifactId>
-      <version>${wiremock.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
       <groupId>com.fasterxml.jackson.datatype</groupId>
       <artifactId>jackson-datatype-jsr310</artifactId>
     </dependency>
@@ -100,6 +93,40 @@
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>
       <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers</artifactId>
+      <version>${testcontainers.version}</version>
+      <scope>test</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>org.apache.commons</groupId>
+          <artifactId>commons-compress</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-compress</artifactId>
+      <version>${commons-compress.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.wiremock.integrations.testcontainers</groupId>
+      <artifactId>wiremock-testcontainers-module</artifactId>
+      <version>${wiremock-testcontainers-module.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit-jupiter.version}</version>
+      <scope>test</scope>
     </dependency>
 
   </dependencies>

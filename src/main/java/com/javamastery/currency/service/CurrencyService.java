@@ -1,8 +1,14 @@
 package com.javamastery.currency.service;
 
+import static com.javamastery.currency.dto.CurrencyEnum.CAD;
+import static com.javamastery.currency.dto.CurrencyEnum.CHF;
+import static com.javamastery.currency.dto.CurrencyEnum.EUR;
+import static com.javamastery.currency.dto.CurrencyEnum.GBP;
+import static com.javamastery.currency.dto.CurrencyEnum.USD;
+
+import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
-import java.time.LocalDate;
-import java.util.Currency;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -15,17 +21,17 @@ import org.springframework.stereotype.Service;
 public class CurrencyService {
 
   public Set<CurrencyResponse> getCurrencies() {
-    Map<String, Double> rates = new HashMap<>();
-    rates.put("CAD", 1.260046);
-    rates.put("CHF", 0.933058);
-    rates.put("EUR", 0.806942);
-    rates.put("GBP", 0.719154);
+    Map<CurrencyEnum, Double> rates = new HashMap<>();
+    rates.put(CAD, 1.260046);
+    rates.put(CHF, 0.933058);
+    rates.put(EUR, 0.806942);
+    rates.put(GBP, 0.719154);
+
     log.info("class CurrencyService method getCurrencies");
     CurrencyResponse response = CurrencyResponse.builder()
         .success(true)
-        .timestamp(System.currentTimeMillis()/1000)
-        .base(Currency.getInstance("USD"))
-        .date(LocalDate.of(2025, 9, 4))
+        .base(USD)
+        .date(LocalDateTime.of(2025, 9, 5, 14, 30, 45))
         .rates(rates).build();
     Set<CurrencyResponse> currencies = new HashSet<>();
     currencies.add(response);
@@ -37,19 +43,19 @@ public class CurrencyService {
     return "Currency with id: " + id;
   }
 
-  public String addCurrency(String currency) {
+  public String addCurrency(CurrencyEnum currency) {
     log.info("class CurrencyService method addCurrency");
-    return "Currency " + currency + " added successfully";
+    return "Currency " + currency.toString() + " added successfully";
   }
 
-  public String updateCurrency(String currency) {
+  public String updateCurrency(CurrencyEnum currency) {
     log.info("class CurrencyService method updateCurrency");
-    return "Currency " + currency + " updated successfully";
+    return "Currency " + currency.toString() + " updated successfully";
   }
 
-  public String deleteCurrency(String currency) {
+  public String deleteCurrency(CurrencyEnum currency) {
     log.info("CurrencyService deleteCurrency");
-    return "Currency " + currency + " deleted successfully";
+    return "Currency " + currency.toString() + " deleted successfully";
   }
 
 }
