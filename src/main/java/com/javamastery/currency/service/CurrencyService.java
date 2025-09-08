@@ -9,6 +9,7 @@ import static com.javamastery.currency.dto.CurrencyEnum.USD;
 import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -21,7 +22,7 @@ import org.springframework.stereotype.Service;
 public class CurrencyService {
 
   public Set<CurrencyResponse> getCurrencies() {
-    Map<CurrencyEnum, Double> rates = new HashMap<>();
+    EnumMap<CurrencyEnum, Double> rates = new EnumMap<>(CurrencyEnum.class);
     rates.put(CAD, 1.260046);
     rates.put(CHF, 0.933058);
     rates.put(EUR, 0.806942);
