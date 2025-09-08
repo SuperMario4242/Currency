@@ -3,9 +3,11 @@ package com.javamastery.currency.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -40,17 +42,19 @@ public class CurrencyControllerTest {
 
   @Test
   void testGetCurrency() throws Exception {
+
+    EnumMap<CurrencyEnum, Double> rates = new EnumMap<>(CurrencyEnum.class);
+    rates.put(CAD, 1.260046);
+    rates.put(CHF, 0.933058);
+    rates.put(EUR, 0.806942);
+    rates.put(GBP, 0.719154);
+
     CurrencyResponse response = CurrencyResponse.builder()
         .success(true)
         .base(USD)
         .date(LocalDateTime.of(2025, 9, 5, 14, 30, 45))
-        .rates(Map.of(
-            CAD,1.260046,
-            CHF,0.933058,
-            EUR,0.806942,
-            GBP,0.719154
-            )
-        ).build();
+        .rates(rates)
+        .build();
 
     Set<CurrencyResponse> currencies = new HashSet<>();
     currencies.add(response);

@@ -33,6 +33,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -70,7 +71,7 @@ public class CurrencyControllerIntegrationWithContainerTest {
 
   @Test
   void testGetCurrencies() throws Exception {
-    Map<CurrencyEnum, Double> rates = new HashMap<>();
+    EnumMap<CurrencyEnum, Double> rates = new EnumMap<>(CurrencyEnum.class);
     rates.put(CAD, 1.260046);
     rates.put(CHF, 0.933058);
     rates.put(EUR, 0.806942);
