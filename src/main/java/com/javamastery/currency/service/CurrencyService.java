@@ -12,11 +12,13 @@ import java.time.LocalDateTime;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CurrencyService {
 
   public Set<CurrencyResponse> getCurrencies() {
@@ -56,5 +58,4 @@ public class CurrencyService {
     log.info("CurrencyService deleteCurrency");
     return "Currency " + currency.toString() + " deleted successfully";
   }
-
 }

@@ -10,8 +10,16 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  config:
+    import: optional:file:.env[.properties]
 management:
   endpoints:
     web:
       exposure:
         include: '*'
+
+#FIXER_API_KEY: ${FIXER_API_KEY}

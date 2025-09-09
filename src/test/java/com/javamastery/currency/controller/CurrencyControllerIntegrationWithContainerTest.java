@@ -35,6 +35,7 @@ import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
 import java.util.EnumMap;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +48,7 @@ import org.wiremock.integrations.testcontainers.WireMockContainer;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
+@RequiredArgsConstructor
 public class CurrencyControllerIntegrationWithContainerTest {
 
   @Autowired
@@ -81,6 +83,7 @@ public class CurrencyControllerIntegrationWithContainerTest {
         .date(LocalDateTime.of(2025, 9, 5, 14, 30, 45))
         .rates(rates)
         .build();
+
     Set<CurrencyResponse> currencies = Set.of(response);
     stubFor(get(urlPathEqualTo("/api/v1/currency"))
         .willReturn(aResponse()

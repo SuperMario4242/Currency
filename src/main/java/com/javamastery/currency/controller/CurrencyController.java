@@ -1,11 +1,14 @@
 package com.javamastery.currency.controller;
 
+import com.javamastery.currency.client.FixerApiClient;
+import com.javamastery.currency.client.OpenExchangeClient;
 import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.compress.utils.Sets;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,10 +26,21 @@ public class CurrencyController {
 
   private final CurrencyService currencyService;
 
+  private final FixerApiClient fixerApiClient;
+
+  private final OpenExchangeClient openExchangeClient;
+
   @GetMapping
   public Set<CurrencyResponse> getCurrencies() {
     log.info("class CurrencyController method Get currencies");
-    return currencyService.getCurrencies();
+    CurrencyResponse response = fixerApiClient.getClientResponse().block();
+    CurrencyResponse response2 = openExchangeClient.getClientResponse().block();
+
+    Set<CurrencyResponse> currencyResponseSet = Sets.newHashSet(response, response2);
+    log.info("Response from Fixer api: {}", response);
+    log.info("Response from Open Exchange api: {}", response2);
+    //return currencyService.getCurrencies();
+    return currencyResponseSet;
   }
 
   @GetMapping("/{id}")
