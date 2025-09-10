@@ -1,11 +1,9 @@
 package com.javamastery.currency.utils;
 
-import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
 import java.io.IOException;
 import java.time.Instant;
@@ -13,10 +11,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
-import java.util.EnumMap;
-import java.util.Iterator;
+import java.util.Currency;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Map.Entry;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -24,12 +21,11 @@ public class CurrencyResponseDeserializer extends JsonDeserializer<CurrencyRespo
 
   @Override
   public CurrencyResponse deserialize(JsonParser jsonParser,
-      DeserializationContext deserializationContext) throws IOException, JacksonException {
+      DeserializationContext deserializationContext) throws IOException {
 
     JsonNode node = jsonParser.getCodec().readTree(jsonParser);
     boolean success = node.has("success") ? node.path("success").asBoolean() : true;
-    CurrencyEnum base = CurrencyEnum.valueOf(node.get("base").asText());
-    //LocalDate date = LocalDate.parse(node.get("date").asText());
+    Currency base = Currency.getInstance(node.get("base").asText());
     long timestamp = node.has("timestamp") ? node.path("timestamp").asLong() : 0;
     LocalDateTime dateTime;
     if (node.has("date")) {
@@ -47,21 +43,16 @@ public class CurrencyResponseDeserializer extends JsonDeserializer<CurrencyRespo
     }
 
     JsonNode ratesNode = node.path("rates");
-
-    EnumMap<CurrencyEnum, Double> rates = new EnumMap<>(CurrencyEnum.class);
-
-    Iterator<Entry<String, JsonNode>> fields = ratesNode.fields();
-
-    while (fields.hasNext()) {
-
-      Map.Entry<String, JsonNode> entry = fields.next();
+    Map<Currency, Double> rates = new HashMap<>();
+    ratesNode.properties().forEach(entry -> {
       try {
-        CurrencyEnum currency = CurrencyEnum.valueOf(entry.getKey());
-        rates.put(currency, Double.parseDouble(entry.getValue().asText()));
-      } catch (Exception ignored) {
-        log.info("Ignoring unrecognized currency: {}", entry.getKey());
+        Currency currency = Currency.getInstance(entry.getKey());
+        rates.put(currency, entry.getValue().asDouble());
+      } catch (IllegalArgumentException e) {
+        // skip invalid code
+        System.out.println("Invalid currency code: " + entry.getKey());
       }
-    }
+    });
     return CurrencyResponse.builder().success(success).base(base).date(dateTime).rates(rates)
         .build();
   }

@@ -15,25 +15,21 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
-import static com.javamastery.currency.dto.CurrencyEnum.CAD;
-import static com.javamastery.currency.dto.CurrencyEnum.CHF;
-import static com.javamastery.currency.dto.CurrencyEnum.EUR;
-import static com.javamastery.currency.dto.CurrencyEnum.GBP;
-import static com.javamastery.currency.dto.CurrencyEnum.USD;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.slf4j.LoggerFactory.getLogger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
-import java.util.EnumMap;
+import java.util.Currency;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
@@ -71,15 +67,15 @@ public class CurrencyControllerIntegrationWithContainerTest {
 
   @Test
   void testGetCurrencies() throws Exception {
-    EnumMap<CurrencyEnum, Double> rates = new EnumMap<>(CurrencyEnum.class);
-    rates.put(CAD, 1.260046);
-    rates.put(CHF, 0.933058);
-    rates.put(EUR, 0.806942);
-    rates.put(GBP, 0.719154);
+    Map<Currency, Double> rates = new HashMap<>();
+    rates.put(Currency.getInstance("CAD"), 1.260046);
+    rates.put(Currency.getInstance("CHF"), 0.933058);
+    rates.put(Currency.getInstance("EUR"), 0.806942);
+    rates.put(Currency.getInstance("GBP"), 0.719154);
 
     CurrencyResponse response = CurrencyResponse.builder()
         .success(true)
-        .base(USD)
+        .base(Currency.getInstance("USD"))
         .date(LocalDateTime.of(2025, 9, 5, 14, 30, 45))
         .rates(rates)
         .build();
@@ -104,7 +100,7 @@ public class CurrencyControllerIntegrationWithContainerTest {
 
     CurrencyResponse currencyResponse = currenciesResponse[0];
     assertTrue(currencyResponse.success());
-    assertEquals(USD, currencyResponse.base());
+    assertEquals(Currency.getInstance("USD"), currencyResponse.base());
     assertEquals(LocalDateTime.of(2025, 9, 5, 14, 30, 45), currencyResponse.date());
     assertEquals(rates, currencyResponse.rates());
 
@@ -176,7 +172,6 @@ public class CurrencyControllerIntegrationWithContainerTest {
     verify(postRequestedFor(urlPathEqualTo("/api/v1/currency"))
         .withQueryParam("currency", equalTo("USD")));
   }
-
 
   @Test
   void testUpdateCurrency() throws Exception {

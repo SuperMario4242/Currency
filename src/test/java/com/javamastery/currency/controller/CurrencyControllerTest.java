@@ -3,12 +3,13 @@ package com.javamastery.currency.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
 import java.time.LocalDateTime;
-import java.util.EnumMap;
+import java.util.Currency;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +17,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static com.javamastery.currency.dto.CurrencyEnum.CAD;
-import static com.javamastery.currency.dto.CurrencyEnum.CHF;
-import static com.javamastery.currency.dto.CurrencyEnum.EUR;
-import static com.javamastery.currency.dto.CurrencyEnum.GBP;
 import static com.javamastery.currency.dto.CurrencyEnum.USD;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -42,15 +39,15 @@ public class CurrencyControllerTest {
   @Test
   void testGetCurrency() throws Exception {
 
-    EnumMap<CurrencyEnum, Double> rates = new EnumMap<>(CurrencyEnum.class);
-    rates.put(CAD, 1.260046);
-    rates.put(CHF, 0.933058);
-    rates.put(EUR, 0.806942);
-    rates.put(GBP, 0.719154);
+    Map<Currency, Double> rates = new HashMap<>();
+    rates.put(Currency.getInstance("CAD"), 1.260046);
+    rates.put(Currency.getInstance("CHF"), 0.933058);
+    rates.put(Currency.getInstance("EUR"), 0.806942);
+    rates.put(Currency.getInstance("GBP"), 0.719154);
 
     CurrencyResponse response = CurrencyResponse.builder()
         .success(true)
-        .base(USD)
+        .base(Currency.getInstance("USD"))
         .date(LocalDateTime.of(2025, 9, 5, 14, 30, 45))
         .rates(rates)
         .build();
