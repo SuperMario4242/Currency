@@ -1,7 +1,5 @@
 package com.javamastery.currency.service;
 
-import com.javamastery.currency.client.FixerApiClient;
-import com.javamastery.currency.client.OpenExchangeClient;
 import com.javamastery.currency.dto.CurrencyEnum;
 import com.javamastery.currency.dto.CurrencyResponse;
 import java.time.LocalDateTime;

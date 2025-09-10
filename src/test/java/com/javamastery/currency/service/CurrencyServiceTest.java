@@ -6,8 +6,6 @@ import static com.javamastery.currency.dto.CurrencyEnum.JPY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.javamastery.currency.client.FixerApiClient;
-import com.javamastery.currency.client.OpenExchangeClient;
 import com.javamastery.currency.dto.CurrencyResponse;
 import java.time.LocalDateTime;
 
@@ -24,13 +22,9 @@ public class CurrencyServiceTest {
 
   private CurrencyService service;
 
-  private final FixerApiClient fixerApiClient;
-
-  private final OpenExchangeClient openExchangeClient;
-
   @BeforeEach
   void setUp() {
-    service = new CurrencyService(fixerApiClient, openExchangeClient);
+    service = new CurrencyService();
   }
 
   @Test
