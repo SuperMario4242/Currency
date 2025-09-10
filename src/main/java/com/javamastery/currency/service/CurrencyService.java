@@ -1,10 +1,5 @@
 package com.javamastery.currency.service;
 
-import static com.javamastery.currency.dto.CurrencyEnum.CAD;
-import static com.javamastery.currency.dto.CurrencyEnum.CHF;
-import static com.javamastery.currency.dto.CurrencyEnum.EUR;
-import static com.javamastery.currency.dto.CurrencyEnum.GBP;
-
 import com.javamastery.currency.client.FixerApiClient;
 import com.javamastery.currency.client.OpenExchangeClient;
 import com.javamastery.currency.dto.CurrencyEnum;
@@ -23,11 +18,6 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @RequiredArgsConstructor
 public class CurrencyService {
-
-
-  private final FixerApiClient fixerApiClient;
-
-  private final OpenExchangeClient openExchangeClient;
 
   public Set<CurrencyResponse> getCurrencies() {
     Map<Currency, Double> rates = new HashMap<>();
@@ -65,20 +55,6 @@ public class CurrencyService {
   public String deleteCurrency(CurrencyEnum currency) {
     log.info("CurrencyService deleteCurrency");
     return "Currency " + currency.toString() + " deleted successfully";
-  }
-
-  public Set<CurrencyResponse> getCurrenciesFromFixerApi() {
-    Set<CurrencyResponse> currencies = new HashSet<>();
-    CurrencyResponse currencyResponse = fixerApiClient.getClientResponse().block();
-    currencies.add(currencyResponse);
-    return currencies;
-  }
-
-  public Set<CurrencyResponse> getCurrenciesFromOpenExchangeApi() {
-    Set<CurrencyResponse> currencies = new HashSet<>();
-    CurrencyResponse currencyResponse = openExchangeClient.getClientResponse().block();
-    currencies.add(currencyResponse);
-    return currencies;
   }
 
 }

@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 import java.util.Currency;
 import java.util.Map;
 import lombok.Builder;
-import org.springframework.web.reactive.function.client.WebClient.RequestHeadersSpec;
 
 @Builder
 @JsonDeserialize(using = CurrencyResponseDeserializer.class)
