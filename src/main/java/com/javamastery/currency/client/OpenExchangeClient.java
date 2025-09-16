@@ -18,13 +18,13 @@ public class OpenExchangeClient implements ExternalClient {
   @Value("${OPEN_EXCHANGE_RATES_API_KEY}")
   private String appId;
   private static final String APP_ID = "app_id";
-  private static final String LATEST = "/latest.json";
+  private static final String GET_LATEST_CURRENCY_RATE_PATH = "/latest.json";
   private final RestClient openExchangeApiRestClient;
 
   public Optional<CurrencyResponseAdapter> getClientResponse(){
     OpenExchangeClientResponse openExchangeClientResponse = openExchangeApiRestClient.get()
         .uri(uriBuilder -> uriBuilder
-            .path(LATEST)
+            .path(GET_LATEST_CURRENCY_RATE_PATH)
             .queryParam(APP_ID, appId)
             .build())
         .retrieve()

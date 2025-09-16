@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-public class WebClientConfiguration {
+public class RestClientConfiguration {
 
   @Value("${FIXER_API_URL}")
   private String fixerBaseUrl;
