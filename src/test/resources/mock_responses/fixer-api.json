@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "base": "USD",
+  "timestamp": 0,
+  "rates": {
+    "GBP": 0.75,
+    "EUR": 0.85
+  }
+}

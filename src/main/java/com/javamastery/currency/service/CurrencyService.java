@@ -1,39 +1,36 @@
 package com.javamastery.currency.service;
 
-import static com.javamastery.currency.dto.CurrencyEnum.CAD;
-import static com.javamastery.currency.dto.CurrencyEnum.CHF;
-import static com.javamastery.currency.dto.CurrencyEnum.EUR;
-import static com.javamastery.currency.dto.CurrencyEnum.GBP;
-import static com.javamastery.currency.dto.CurrencyEnum.USD;
-
-import com.javamastery.currency.dto.CurrencyEnum;
-import com.javamastery.currency.dto.CurrencyResponse;
-import java.time.LocalDateTime;
-import java.util.EnumMap;
+import com.javamastery.currency.adapter.CurrencyResponseAdapter;
+import com.javamastery.currency.client.ExternalClient;
+import java.util.ArrayList;
+import java.util.Currency;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CurrencyService {
 
-  public Set<CurrencyResponse> getCurrencies() {
-    EnumMap<CurrencyEnum, Double> rates = new EnumMap<>(CurrencyEnum.class);
-    rates.put(CAD, 1.260046);
-    rates.put(CHF, 0.933058);
-    rates.put(EUR, 0.806942);
-    rates.put(GBP, 0.719154);
+  private final List<ExternalClient> externalClients;
+
+  private static final String CURRENCY = "Currency ";
+
+  public List<Currency> getCurrencies() {
+
+    List<Currency> currencies = new ArrayList<>();
+    currencies.add(Currency.getInstance("CAD"));
+    currencies.add(Currency.getInstance("CHF"));
+    currencies.add(Currency.getInstance("EUR"));
+    currencies.add(Currency.getInstance("GBP"));
 
     log.info("class CurrencyService method getCurrencies");
-    CurrencyResponse response = CurrencyResponse.builder()
-        .success(true)
-        .base(USD)
-        .date(LocalDateTime.of(2025, 9, 5, 14, 30, 45))
-        .rates(rates).build();
-    Set<CurrencyResponse> currencies = new HashSet<>();
-    currencies.add(response);
+
     return currencies;
   }
 
@@ -42,19 +39,30 @@ public class CurrencyService {
     return "Currency with id: " + id;
   }
 
-  public String addCurrency(CurrencyEnum currency) {
+  public String addCurrency(Currency currency) {
     log.info("class CurrencyService method addCurrency");
-    return "Currency " + currency.toString() + " added successfully";
+    return CURRENCY + currency.toString() + " added successfully";
   }
 
-  public String updateCurrency(CurrencyEnum currency) {
+  public String updateCurrency(Currency currency) {
     log.info("class CurrencyService method updateCurrency");
-    return "Currency " + currency.toString() + " updated successfully";
+    return CURRENCY + currency.toString() + " updated successfully";
   }
 
-  public String deleteCurrency(CurrencyEnum currency) {
+  public String deleteCurrency(Currency currency) {
     log.info("CurrencyService deleteCurrency");
-    return "Currency " + currency.toString() + " deleted successfully";
+    return CURRENCY + currency.toString() + " deleted successfully";
+  }
+
+  public Set<CurrencyResponseAdapter> getExchangeRates() {
+    Set<CurrencyResponseAdapter> responses = new HashSet<>();
+    log.info("class CurrencyService method getExternalClients");
+
+    return externalClients.stream()
+        .map(externalClient -> {
+          responses.add(externalClient.getClientResponse().orElse(null));
+          return responses;
+        }).flatMap(Set::stream).collect(Collectors.toSet());
   }
 
 }

@@ -1,8 +1,9 @@
 package com.javamastery.currency.controller;
 
-import com.javamastery.currency.dto.CurrencyEnum;
-import com.javamastery.currency.dto.CurrencyResponse;
+import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.service.CurrencyService;
+import java.util.Currency;
+import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,9 +25,15 @@ public class CurrencyController {
   private final CurrencyService currencyService;
 
   @GetMapping
-  public Set<CurrencyResponse> getCurrencies() {
-    log.info("class CurrencyController method Get currencies");
+  public List<Currency> getCurrencies() {
+    log.info("class CurrencyController method getCurrencies ");
     return currencyService.getCurrencies();
+  }
+
+  @GetMapping("/exchange-rates")
+  public Set<CurrencyResponseAdapter> getExchangeRates(@RequestParam Double amount, @RequestParam Currency from, @RequestParam Currency to) {
+    log.info("class CurrencyController method getExchangeRates ");
+    return currencyService.getExchangeRates();
   }
 
   @GetMapping("/{id}")
@@ -36,19 +43,19 @@ public class CurrencyController {
   }
 
   @PostMapping
-  public String addCurrency(@RequestParam CurrencyEnum currency) {
+  public String addCurrency(@RequestParam Currency currency) {
     log.info("class CurrencyController method addCurrency");
     return currencyService.addCurrency(currency);
   }
 
   @PutMapping
-  public String updateCurrency(@RequestParam CurrencyEnum currency) {
+  public String updateCurrency(@RequestParam Currency currency) {
     log.info("class CurrencyController method updateCurrency");
     return currencyService.updateCurrency(currency);
   }
 
   @DeleteMapping
-  public String deleteCurrency(@RequestParam CurrencyEnum currency) {
+  public String deleteCurrency(@RequestParam Currency currency) {
     log.info("class CurrencyController method deleteCurrency: ");
     return currencyService.deleteCurrency(currency);
   }

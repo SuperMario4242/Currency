@@ -10,8 +10,26 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  ssl:
+    bundle:
+      jks:
+        myApiBundle:
+          truststore:
+            location: "classpath:certs/truststore.jks"
+            password: "changeit"
+  config:
+    import: optional:file:.env[.properties]
 management:
   endpoints:
     web:
       exposure:
         include: '*'
+
+FIXER_API_KEY: ${FIXER_API_KEY}
+FIXER_API_URL: ${FIXER_API_URL}
+OPEN_EXCHANGE_RATES_API_KEY: ${OPEN_EXCHANGE_RATES_API_KEY}
+OPEN_EXCHANGE_RATES_URL: ${OPEN_EXCHANGE_RATES_URL}
