@@ -3,21 +3,16 @@ package com.javamastery.currency.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.javamastery.currency.dto.CurrencyResponse;
 import com.javamastery.currency.service.CurrencyService;
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Currency;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static com.javamastery.currency.dto.CurrencyEnum.USD;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -27,33 +22,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CurrencyController.class)
-public class CurrencyControllerTest {
+class CurrencyControllerTest {
 
   @Autowired
   private MockMvc mockMvc;
-
 
   @MockitoBean
   private CurrencyService currencyService;
 
   @Test
   void testGetCurrency() throws Exception {
-
-    Map<Currency, Double> rates = new HashMap<>();
-    rates.put(Currency.getInstance("CAD"), 1.260046);
-    rates.put(Currency.getInstance("CHF"), 0.933058);
-    rates.put(Currency.getInstance("EUR"), 0.806942);
-    rates.put(Currency.getInstance("GBP"), 0.719154);
-
-    CurrencyResponse response = CurrencyResponse.builder()
-        .success(true)
-        .base(Currency.getInstance("USD"))
-        .date(LocalDateTime.of(2025, 9, 5, 14, 30, 45))
-        .rates(rates)
-        .build();
-
-    Set<CurrencyResponse> currencies = new HashSet<>();
-    currencies.add(response);
+    List<Currency> currencies = new ArrayList<>();
+    currencies.add(Currency.getInstance("CAD"));
+    currencies.add(Currency.getInstance("CHF"));
+    currencies.add(Currency.getInstance("EUR"));
+    currencies.add(Currency.getInstance("GBP"));
+    currencies.add(Currency.getInstance("USD"));
 
     ObjectMapper mapper = new ObjectMapper();
     mapper.registerModule(new JavaTimeModule());
@@ -78,7 +62,7 @@ public class CurrencyControllerTest {
 
   @Test
   void testAddCurrency() throws Exception {
-    when(currencyService.addCurrency(USD)).thenReturn("Currency USD added successfully");
+    when(currencyService.addCurrency(Currency.getInstance("USD"))).thenReturn("Currency USD added successfully");
 
     mockMvc.perform(post("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
@@ -87,7 +71,7 @@ public class CurrencyControllerTest {
 
   @Test
   void testUpdateCurrency() throws Exception {
-    when(currencyService.updateCurrency(USD)).thenReturn("Currency USD updated successfully");
+    when(currencyService.updateCurrency(Currency.getInstance("USD"))).thenReturn("Currency USD updated successfully");
     mockMvc.perform(put("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD updated successfully"));
@@ -95,7 +79,7 @@ public class CurrencyControllerTest {
 
   @Test
   void testDeleteCurrency() throws Exception {
-    when(currencyService.deleteCurrency(USD)).thenReturn("Currency USD deleted successfully");
+    when(currencyService.deleteCurrency(Currency.getInstance("USD"))).thenReturn("Currency USD deleted successfully");
     mockMvc.perform(delete("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD deleted successfully"));

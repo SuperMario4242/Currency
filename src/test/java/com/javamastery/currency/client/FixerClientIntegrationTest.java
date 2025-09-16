@@ -1,4 +1,4 @@
-package com.javamastery.currency.api;
+package com.javamastery.currency.client;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.configureFor;
@@ -9,10 +9,13 @@ import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import com.javamastery.currency.client.FixerApiClient;
-import com.javamastery.currency.dto.CurrencyResponse;
-import java.time.LocalDateTime;
-import java.util.Currency;
+
+import com.javamastery.currency.adapter.CurrencyResponseAdapter;
+import com.javamastery.currency.adapter.FixerResponseAdapter;
+import com.javamastery.currency.dto.FixerClientResponse;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,7 +29,7 @@ import org.wiremock.integrations.testcontainers.WireMockContainer;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
-public class FixerClientIntegrationTest {
+class FixerClientIntegrationTest {
 
   @Autowired
   private FixerApiClient fixerApiClient;
@@ -47,18 +50,10 @@ public class FixerClientIntegrationTest {
   }
 
   @Test
-  void testGetCurrency() {
-    String mockedResponse = """
-        {
-            "success": true,
-            "base": "USD",
-            "date": "2025-09-09",
-            "rates": {
-                "GBP": 0.75,
-                "EUR": 0.85
-            }
-        }
-        """;
+  void testGetCurrency() throws IOException {
+    String mockedResponse = Files.readString(
+        Paths.get("src/test/resources/mock_responses/fixer-api.json")
+    );
 
     stubFor(get(urlPathEqualTo("/latest"))
         .withQueryParam("access_key", equalTo("dummy-fixer-key"))
@@ -67,19 +62,19 @@ public class FixerClientIntegrationTest {
             .withHeader("Content-Type", "application/json")
             .withBody(mockedResponse)));
 
-    CurrencyResponse expected = CurrencyResponse.builder()
+    FixerClientResponse expected = FixerClientResponse.builder()
         .success(true)
-        .base(Currency.getInstance("USD"))
-        .date(LocalDateTime.of(2025, 9, 9, 0, 0))
+        .base("USD")
+        .timestamp(0)
         .rates(Map.of(
-            Currency.getInstance("GBP"), 0.75,
-            Currency.getInstance("EUR"), 0.85
+           "GBP", 0.75,
+            "EUR", 0.85
         ))
         .build();
 
-    CurrencyResponse actual = fixerApiClient.getClientResponse().block();
+    CurrencyResponseAdapter actual = fixerApiClient.getClientResponse().orElse(null);
 
-    assertThat(actual).isEqualTo(expected);
+    assertThat(actual).isEqualTo( new FixerResponseAdapter(expected));
 
     verify(getRequestedFor(urlPathEqualTo("/latest"))
         .withQueryParam("access_key", equalTo("dummy-fixer-key")));

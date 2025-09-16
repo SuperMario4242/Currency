@@ -45,7 +45,7 @@ import org.wiremock.integrations.testcontainers.WireMockContainer;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
 @RequiredArgsConstructor
-public class CurrencyControllerIntegrationWithContainerTest {
+class CurrencyControllerIntegrationWithContainerTest {
 
   @Autowired
   private ObjectMapper objectMapper;
@@ -59,7 +59,7 @@ public class CurrencyControllerIntegrationWithContainerTest {
       .withExposedPorts(8080);
 
   @BeforeEach
-  public void setup() {
+  void setup() {
     configureFor(wireMockContainer.getHost(), wireMockContainer.getMappedPort(8080));
     baseUrl = "http://" + wireMockContainer.getHost() + ":" + wireMockContainer.getMappedPort(8080);
     httpClient = HttpClient.newHttpClient();

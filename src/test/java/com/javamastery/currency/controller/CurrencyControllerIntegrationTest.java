@@ -1,7 +1,9 @@
 package com.javamastery.currency.controller;
 
-import com.javamastery.currency.dto.CurrencyResponse;
+import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.service.CurrencyService;
+import java.util.Currency;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -11,7 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import static com.javamastery.currency.dto.CurrencyEnum.USD;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -21,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class CurrencyControllerIntegrationTest {
+class CurrencyControllerIntegrationTest {
 
   @Autowired
   private MockMvc mockMvc;
@@ -34,9 +35,19 @@ public class CurrencyControllerIntegrationTest {
 
   @Test
   void testGetCurrencies() throws Exception {
-    Set<CurrencyResponse> currencies = currencyService.getCurrencies();
+    List<Currency> currencies = currencyService.getCurrencies();
     String expectedJson = objectMapper.writeValueAsString(currencies);
     mockMvc.perform(get("/api/v1/currency")
+            .contentType(String.valueOf(MediaType.APPLICATION_JSON)))
+        .andExpect(status().isOk())
+        .andExpect(content().json(expectedJson));
+  }
+
+  @Test
+  void getExchangeRates() throws Exception {
+    Set<CurrencyResponseAdapter> currencies = currencyService.getExchangeRates();
+    String expectedJson = objectMapper.writeValueAsString(currencies);
+    mockMvc.perform(get("/api/v1/currency/exchange-rates?amount=100.0&from=USD&to=EUR")
             .contentType(String.valueOf(MediaType.APPLICATION_JSON)))
         .andExpect(status().isOk())
         .andExpect(content().json(expectedJson));
@@ -52,7 +63,7 @@ public class CurrencyControllerIntegrationTest {
 
   @Test
   void testAddCurrency() throws Exception {
-    String result = currencyService.addCurrency(USD);
+    String result = currencyService.addCurrency(Currency.getInstance("USD"));
     mockMvc.perform(post("/api/v1/currency")
             .param("currency", "USD"))
         .andExpect(status().isOk())
@@ -61,7 +72,7 @@ public class CurrencyControllerIntegrationTest {
 
   @Test
   void testUpdateCurrency() throws Exception {
-    String result = currencyService.updateCurrency(USD);
+    String result = currencyService.updateCurrency(Currency.getInstance("USD"));
     mockMvc.perform(put("/api/v1/currency")
             .param("currency", "USD"))
         .andExpect(status().isOk())
@@ -70,7 +81,7 @@ public class CurrencyControllerIntegrationTest {
 
   @Test
   void testDeleteCurrency() throws Exception {
-    String result = currencyService.deleteCurrency(USD);
+    String result = currencyService.deleteCurrency(Currency.getInstance("USD"));
     mockMvc.perform(delete("/api/v1/currency")
             .param("currency", "USD"))
         .andExpect(status().isOk())

@@ -1,4 +1,4 @@
-package com.javamastery.currency.api;
+package com.javamastery.currency.client;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.configureFor;
@@ -10,10 +10,13 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-import com.javamastery.currency.client.OpenExchangeClient;
-import com.javamastery.currency.dto.CurrencyResponse;
-import java.time.LocalDateTime;
-import java.util.Currency;
+import com.javamastery.currency.adapter.CurrencyResponseAdapter;
+import com.javamastery.currency.adapter.OpenExchangeResponseAdapter;
+import com.javamastery.currency.dto.OpenExchangeClientResponse;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
@@ -30,7 +33,7 @@ import org.wiremock.integrations.testcontainers.WireMockContainer;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
 @Slf4j
-public class OpenExchangeClientIntegrationTest {
+class OpenExchangeClientIntegrationTest {
 
   @Autowired
   private OpenExchangeClient openExchangeClient;
@@ -51,19 +54,12 @@ public class OpenExchangeClientIntegrationTest {
     configureFor(openExchangeMock.getHost(), openExchangeMock.getMappedPort(8080));
     openExchangeMock.withCommand("--verbose");
   }
+
   @Test
-  void testGetCurrency() {
-    String mockedResponse = """
-      {
-         "success": true,
-         "base": "USD",
-         "date": "2025-09-09",
-         "rates": {
-            "GBP": 0.75,
-            "EUR": 0.85
-        }
-      }
-      """;
+  void testGetCurrency() throws IOException {
+    String mockedResponse = Files.readString(
+        Paths.get("src/test/resources/mock_responses/open-exchange-api.json")
+    );
 
     stubFor(get(urlPathEqualTo("/latest.json"))
         .withQueryParam("app_id", equalTo("dummy-open-key"))
@@ -72,22 +68,19 @@ public class OpenExchangeClientIntegrationTest {
             .withHeader("Content-Type", "application/json")
             .withBody(mockedResponse)));
 
-    CurrencyResponse expected = CurrencyResponse.builder()
-        .success(true)
-        .base(Currency.getInstance("USD"))
-        .date(LocalDateTime.of(2025, 9, 9, 0, 0))
+    OpenExchangeClientResponse expected = OpenExchangeClientResponse.builder()
+        .base("USD")
+        .timestamp(0)
         .rates(Map.of(
-            Currency.getInstance("EUR"), 0.85,
-            Currency.getInstance("GBP"), 0.75
+            "GBP", 0.75,
+            "EUR", 0.85
         ))
         .build();
 
-    CurrencyResponse actual = openExchangeClient.getClientResponse().block();
+    CurrencyResponseAdapter actual = openExchangeClient.getClientResponse().orElse(null);
+    assertThat(actual).isEqualTo( new OpenExchangeResponseAdapter(expected));
 
     Assertions.assertNotNull(actual);
-    assertThat(actual).isEqualTo(expected);
-    assertThat(actual.success()).isTrue();
-    assertThat(actual.base()).isEqualTo(Currency.getInstance("USD"));
 
     verify(getRequestedFor(urlPathEqualTo("/latest.json"))
         .withQueryParam("app_id", equalTo("dummy-open-key")));
