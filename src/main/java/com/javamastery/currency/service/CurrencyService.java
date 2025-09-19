@@ -12,16 +12,15 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CurrencyService {
 
-  private final List<Currency> supportedCurrencies = new ArrayList<>();
+  private final List<Currency> supportedCurrencies = new ArrayList<>(
+      List.of(
+      Currency.getInstance("CAD"),
+      Currency.getInstance("CHF"),
+      Currency.getInstance("EUR"),
+      Currency.getInstance("GBP")
+  ));
 
   private static final String CURRENCY = "Currency ";
-
-  {
-    supportedCurrencies.add(Currency.getInstance("CAD"));
-    supportedCurrencies.add(Currency.getInstance("CHF"));
-    supportedCurrencies.add(Currency.getInstance("EUR"));
-    supportedCurrencies.add(Currency.getInstance("GBP"));
-  }
 
   public List<Currency> getCurrencies() {
     log.info("class CurrencyService method getCurrencies");
