@@ -1,9 +1,10 @@
 package com.javamastery.currency.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.service.CurrencyService;
+import com.javamastery.currency.service.ExchangeRateService;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
@@ -13,6 +14,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -27,8 +29,14 @@ class CurrencyControllerTest {
   @Autowired
   private MockMvc mockMvc;
 
+  @Autowired
+  private ObjectMapper objectMapper;
+
   @MockitoBean
   private CurrencyService currencyService;
+
+  @MockitoBean
+  private ExchangeRateService exchangeRateService;
 
   @Test
   void testGetCurrency() throws Exception {
@@ -39,10 +47,7 @@ class CurrencyControllerTest {
     currencies.add(Currency.getInstance("GBP"));
     currencies.add(Currency.getInstance("USD"));
 
-    ObjectMapper mapper = new ObjectMapper();
-    mapper.registerModule(new JavaTimeModule());
-    mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-    String jsonResponse = mapper.writeValueAsString(currencies);
+    String jsonResponse = objectMapper.writeValueAsString(currencies);
 
     when(currencyService.getCurrencies()).thenReturn(currencies);
     mockMvc.perform(get("/api/v1/currency"))
@@ -52,18 +57,16 @@ class CurrencyControllerTest {
 
   @Test
   void testGetCurrencyById() throws Exception {
-
-    when(currencyService.getCurrencyById(5)).thenReturn("Currency with id: 1");
-
+    when(currencyService.getCurrencyById(5)).thenReturn("USD");
     mockMvc.perform(get("/api/v1/currency/{id}", 5))
         .andExpect(status().isOk())
-        .andExpect(content().string("Currency with id: 1"));
+        .andExpect(content().string("USD"));
   }
 
   @Test
   void testAddCurrency() throws Exception {
-    when(currencyService.addCurrency(Currency.getInstance("USD"))).thenReturn("Currency USD added successfully");
-
+    when(currencyService.addCurrency(Currency.getInstance("USD"))).thenReturn(
+        "Currency USD added successfully");
     mockMvc.perform(post("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD added successfully"));
@@ -71,7 +74,8 @@ class CurrencyControllerTest {
 
   @Test
   void testUpdateCurrency() throws Exception {
-    when(currencyService.updateCurrency(Currency.getInstance("USD"))).thenReturn("Currency USD updated successfully");
+    when(currencyService.updateCurrency(Currency.getInstance("USD"))).thenReturn(
+        "Currency USD updated successfully");
     mockMvc.perform(put("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD updated successfully"));
@@ -79,10 +83,43 @@ class CurrencyControllerTest {
 
   @Test
   void testDeleteCurrency() throws Exception {
-    when(currencyService.deleteCurrency(Currency.getInstance("USD"))).thenReturn("Currency USD deleted successfully");
+    when(currencyService.deleteCurrency(Currency.getInstance("USD"))).thenReturn(
+        "Currency USD deleted successfully");
     mockMvc.perform(delete("/api/v1/currency").param("currency", "USD"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currency USD deleted successfully"));
+  }
+
+  @Test
+  void testExchangeRate() throws Exception {
+    ExchangeRate rate = ExchangeRate.builder()
+        .amount(BigDecimal.valueOf(100))
+        .toCurrency(Currency.getInstance("USD"))
+        .fromCurrency(Currency.getInstance("EUR"))
+        .rate(BigDecimal.valueOf(101))
+        .build();
+
+    when(exchangeRateService.getExchangeRate(
+        BigDecimal.valueOf(100),
+        Currency.getInstance("USD"),
+        Currency.getInstance("EUR")))
+        .thenReturn(rate);
+
+    String jsonResponse = objectMapper.writeValueAsString(rate);
+
+    mockMvc.perform(get("/api/v1/currency/exchange-rates")
+            .param("amount", "100")
+            .param("fromCurrency", "USD")
+            .param("toCurrency", "EUR"))
+        .andExpect(status().isOk())
+        .andExpect(content().json(jsonResponse));
+  }
+
+  @Test
+  void shouldCallServiceWhenRefreshingCurrencies() throws Exception {
+    mockMvc.perform(post("/api/v1/currency/refresh"))
+        .andExpect(status().isOk());
+    verify(exchangeRateService).getBestRates();
   }
 
 }

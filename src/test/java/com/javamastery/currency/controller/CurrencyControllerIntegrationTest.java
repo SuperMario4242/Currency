@@ -1,10 +1,11 @@
 package com.javamastery.currency.controller;
 
-import com.javamastery.currency.adapter.CurrencyResponseAdapter;
+import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.service.CurrencyService;
+import com.javamastery.currency.service.ExchangeRateService;
+import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,9 @@ class CurrencyControllerIntegrationTest {
   private CurrencyService currencyService;
 
   @Autowired
+  private ExchangeRateService exchangeRateService;
+
+  @Autowired
   private ObjectMapper objectMapper;
 
   @Test
@@ -45,9 +49,14 @@ class CurrencyControllerIntegrationTest {
 
   @Test
   void getExchangeRates() throws Exception {
-    Set<CurrencyResponseAdapter> currencies = currencyService.getExchangeRates();
+    exchangeRateService.getBestRates();
+    ExchangeRate currencies = exchangeRateService.getExchangeRate(
+        BigDecimal.valueOf(100),
+        Currency.getInstance("USD"),
+        Currency.getInstance("EUR"));
+
     String expectedJson = objectMapper.writeValueAsString(currencies);
-    mockMvc.perform(get("/api/v1/currency/exchange-rates?amount=100.0&from=USD&to=EUR")
+    mockMvc.perform(get("/api/v1/currency/exchange-rates?amount=100&fromCurrency=USD&toCurrency=EUR")
             .contentType(String.valueOf(MediaType.APPLICATION_JSON)))
         .andExpect(status().isOk())
         .andExpect(content().json(expectedJson));

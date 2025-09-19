@@ -1,5 +1,6 @@
 package com.javamastery.currency.dto;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import lombok.Builder;
 
@@ -8,6 +9,6 @@ public record FixerClientResponse(
     boolean success,
     String base,
     long timestamp,
-    Map<String,Double> rates) {
+    Map<String, BigDecimal> rates) {
 
 }

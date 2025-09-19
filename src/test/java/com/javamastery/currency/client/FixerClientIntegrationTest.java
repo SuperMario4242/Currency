@@ -14,6 +14,7 @@ import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.adapter.FixerResponseAdapter;
 import com.javamastery.currency.dto.FixerClientResponse;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Map;
@@ -67,8 +68,8 @@ class FixerClientIntegrationTest {
         .base("USD")
         .timestamp(0)
         .rates(Map.of(
-           "GBP", 0.75,
-            "EUR", 0.85
+           "GBP", new BigDecimal("0.75"),
+            "EUR", new BigDecimal("0.85")
         ))
         .build();
 

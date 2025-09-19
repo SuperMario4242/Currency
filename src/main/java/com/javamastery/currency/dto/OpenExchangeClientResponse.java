@@ -1,5 +1,6 @@
 package com.javamastery.currency.dto;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import lombok.Builder;
 
@@ -7,7 +8,7 @@ import lombok.Builder;
 public record OpenExchangeClientResponse(
     long timestamp,
     String base,
-    Map<String,Double> rates
+    Map<String, BigDecimal> rates
 ) {
 
 }

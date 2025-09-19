@@ -22,6 +22,7 @@ import static org.slf4j.LoggerFactory.getLogger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.javamastery.currency.dto.CurrencyResponse;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -67,11 +68,11 @@ class CurrencyControllerIntegrationWithContainerTest {
 
   @Test
   void testGetCurrencies() throws Exception {
-    Map<Currency, Double> rates = new HashMap<>();
-    rates.put(Currency.getInstance("CAD"), 1.260046);
-    rates.put(Currency.getInstance("CHF"), 0.933058);
-    rates.put(Currency.getInstance("EUR"), 0.806942);
-    rates.put(Currency.getInstance("GBP"), 0.719154);
+    Map<Currency, BigDecimal> rates = new HashMap<>();
+    rates.put(Currency.getInstance("CAD"), BigDecimal.valueOf(1.260046));
+    rates.put(Currency.getInstance("CHF"), BigDecimal.valueOf(0.933058));
+    rates.put(Currency.getInstance("EUR"), BigDecimal.valueOf(0.806942));
+    rates.put(Currency.getInstance("GBP"), BigDecimal.valueOf(0.719154));
 
     CurrencyResponse response = CurrencyResponse.builder()
         .success(true)

@@ -15,6 +15,7 @@ import com.javamastery.currency.adapter.OpenExchangeResponseAdapter;
 import com.javamastery.currency.dto.OpenExchangeClientResponse;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Map;
@@ -72,13 +73,13 @@ class OpenExchangeClientIntegrationTest {
         .base("USD")
         .timestamp(0)
         .rates(Map.of(
-            "GBP", 0.75,
-            "EUR", 0.85
+            "GBP", new BigDecimal("0.75"),
+            "EUR", new BigDecimal("0.85")
         ))
         .build();
 
     CurrencyResponseAdapter actual = openExchangeClient.getClientResponse().orElse(null);
-    assertThat(actual).isEqualTo( new OpenExchangeResponseAdapter(expected));
+    assertThat(actual).isEqualTo(new OpenExchangeResponseAdapter(expected));
 
     Assertions.assertNotNull(actual);
 

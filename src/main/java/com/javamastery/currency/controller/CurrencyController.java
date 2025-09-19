@@ -1,10 +1,11 @@
 package com.javamastery.currency.controller;
 
-import com.javamastery.currency.adapter.CurrencyResponseAdapter;
+import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.service.CurrencyService;
+import com.javamastery.currency.service.ExchangeRateService;
+import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,6 +25,8 @@ public class CurrencyController {
 
   private final CurrencyService currencyService;
 
+  private final ExchangeRateService exchangeRateService;
+
   @GetMapping
   public List<Currency> getCurrencies() {
     log.info("class CurrencyController method getCurrencies ");
@@ -31,9 +34,9 @@ public class CurrencyController {
   }
 
   @GetMapping("/exchange-rates")
-  public Set<CurrencyResponseAdapter> getExchangeRates(@RequestParam Double amount, @RequestParam Currency from, @RequestParam Currency to) {
+  public ExchangeRate getExchangeRates(@RequestParam BigDecimal amount, @RequestParam Currency fromCurrency, @RequestParam Currency toCurrency) {
     log.info("class CurrencyController method getExchangeRates ");
-    return currencyService.getExchangeRates();
+    return exchangeRateService.getExchangeRate(amount,fromCurrency,toCurrency);
   }
 
   @GetMapping("/{id}")
@@ -46,6 +49,12 @@ public class CurrencyController {
   public String addCurrency(@RequestParam Currency currency) {
     log.info("class CurrencyController method addCurrency");
     return currencyService.addCurrency(currency);
+  }
+
+  @PostMapping("/refresh")
+  public void refreshCurrencies() {
+    log.info("class CurrencyController method refreshCurrencies");
+    exchangeRateService.getBestRates();
   }
 
   @PutMapping
