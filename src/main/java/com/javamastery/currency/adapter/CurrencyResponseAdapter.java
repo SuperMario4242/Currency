@@ -7,8 +7,12 @@ import java.util.Currency;
 import java.util.Map;
 
 public interface CurrencyResponseAdapter {
+
   Currency base();
+
   LocalDateTime date();
+
   Map<Currency, BigDecimal> rates();
+
   ExternalExchangeProvider provider();
 }

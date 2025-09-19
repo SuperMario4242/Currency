@@ -21,7 +21,7 @@ public class OpenExchangeClient implements ExternalClient {
   private static final String GET_LATEST_CURRENCY_RATE_PATH = "/latest.json";
   private final RestClient openExchangeApiRestClient;
 
-  public Optional<CurrencyResponseAdapter> getClientResponse(){
+  public Optional<CurrencyResponseAdapter> getClientResponse() {
     OpenExchangeClientResponse openExchangeClientResponse = openExchangeApiRestClient.get()
         .uri(uriBuilder -> uriBuilder
             .path(GET_LATEST_CURRENCY_RATE_PATH)
@@ -30,6 +30,6 @@ public class OpenExchangeClient implements ExternalClient {
         .retrieve()
         .body(OpenExchangeClientResponse.class);
 
-      return Optional.of(new OpenExchangeResponseAdapter(openExchangeClientResponse));
+    return Optional.of(new OpenExchangeResponseAdapter(openExchangeClientResponse));
   }
 }

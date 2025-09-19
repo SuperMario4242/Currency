@@ -13,7 +13,7 @@ import org.springframework.web.client.RestClient;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class FixerApiClient  implements ExternalClient {
+public class FixerApiClient implements ExternalClient {
 
   @Value("${FIXER_API_KEY}")
   private String accessKey;

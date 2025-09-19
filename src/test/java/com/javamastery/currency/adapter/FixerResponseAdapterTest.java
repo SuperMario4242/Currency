@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class FixerResponseAdapterTest {
 
   @Test
-  void testFixerResponseAdapter(){
+  void shouldReturnFixerResponseAdapter() {
 
     Map<String, BigDecimal> rates = new HashMap<>();
     rates.put("USD", BigDecimal.valueOf(100.0));
@@ -24,7 +24,7 @@ class FixerResponseAdapterTest {
     rates.put("GBP", BigDecimal.valueOf(300.0));
     rates.put("JPY", BigDecimal.valueOf(400.0));
 
-    Map<Currency,BigDecimal> expectedRates = new HashMap<>();
+    Map<Currency, BigDecimal> expectedRates = new HashMap<>();
     expectedRates.put(Currency.getInstance("USD"), BigDecimal.valueOf(100.0));
     expectedRates.put(Currency.getInstance("EUR"), BigDecimal.valueOf(200.0));
     expectedRates.put(Currency.getInstance("GBP"), BigDecimal.valueOf(300.0));

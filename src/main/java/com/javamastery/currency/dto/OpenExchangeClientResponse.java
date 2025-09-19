@@ -8,7 +8,6 @@ import lombok.Builder;
 public record OpenExchangeClientResponse(
     long timestamp,
     String base,
-    Map<String, BigDecimal> rates
-) {
+    Map<String, BigDecimal> rates) {
 
 }

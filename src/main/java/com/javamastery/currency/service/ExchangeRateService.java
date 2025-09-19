@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.collectingAndThen;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 
 import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.client.ExternalClient;
@@ -16,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class ExchangeRateService {
 
-  private Map<Currency, Map<Currency,BigDecimal>> bestCurrencies= new HashMap<>();
+  private Map<Currency, Map<Currency, BigDecimal>> bestCurrencies = new HashMap<>();
   private final List<ExternalClient> externalClients;
 
   @Scheduled(fixedRate = 3600000)
@@ -53,25 +53,34 @@ public class ExchangeRateService {
         ));
   }
 
-  public ExchangeRate getExchangeRate(BigDecimal amount, Currency fromCurrency, Currency toCurrency ) {
+  public ExchangeRate getExchangeRate(BigDecimal amount, Currency fromCurrency,
+      Currency toCurrency) {
+
+    if (bestCurrencies == null
+        || !bestCurrencies.containsKey(fromCurrency)
+        || !bestCurrencies.get(fromCurrency).containsKey(toCurrency)) {
+      throw new IllegalArgumentException("Exchange rate not available for given currencies");
+    }
+
     BigDecimal rate = amount.multiply(bestCurrencies.get(fromCurrency).get(toCurrency))
-        .setScale(toCurrency.getDefaultFractionDigits(), RoundingMode.DOWN);
+        .setScale(toCurrency.getDefaultFractionDigits(), RoundingMode.HALF_UP);
 
     return ExchangeRate
-            .builder()
-            .amount(amount)
-            .fromCurrency(fromCurrency)
-            .toCurrency(toCurrency)
-            .rate(rate)
-            .build();
+        .builder()
+        .amount(amount)
+        .fromCurrency(fromCurrency)
+        .toCurrency(toCurrency)
+        .rate(rate)
+        .build();
   }
 
   public Set<CurrencyResponseAdapter> getExternalClientsResponses() {
-    log.info("class CurrencyService method getExternalClients");
+    log.info(
+        "class CurrencyService method getExternalClientsResponses as CurrencyResponseAdapter and inserts into Set");
     return externalClients.stream()
         .map(ExternalClient::getClientResponse)
         .flatMap(Optional::stream)
-        .collect(Collectors.toSet());
+        .collect(toSet());
   }
 
 }

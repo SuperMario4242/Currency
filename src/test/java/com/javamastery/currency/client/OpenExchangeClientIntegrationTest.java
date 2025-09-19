@@ -40,7 +40,8 @@ class OpenExchangeClientIntegrationTest {
   private OpenExchangeClient openExchangeClient;
 
   @Container
-  private static final WireMockContainer openExchangeMock = new WireMockContainer("wiremock/wiremock:3.13.1-1")
+  private static final WireMockContainer openExchangeMock = new WireMockContainer(
+      "wiremock/wiremock:3.13.1-1")
       .withExposedPorts(8080);
 
   @DynamicPropertySource
@@ -57,7 +58,7 @@ class OpenExchangeClientIntegrationTest {
   }
 
   @Test
-  void testGetCurrency() throws IOException {
+  void shouldReturnExpectedResponseWhenApiReturnsValidJson() throws IOException {
     String mockedResponse = Files.readString(
         Paths.get("src/test/resources/mock_responses/open-exchange-api.json")
     );

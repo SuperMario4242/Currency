@@ -36,12 +36,14 @@ class FixerClientIntegrationTest {
   private FixerApiClient fixerApiClient;
 
   @Container
-  private static final WireMockContainer fixerMock = new WireMockContainer("wiremock/wiremock:3.13.1-1")
+  private static final WireMockContainer fixerMock = new WireMockContainer(
+      "wiremock/wiremock:3.13.1-1")
       .withExposedPorts(8080);
 
   @DynamicPropertySource
   static void overrideProperties(DynamicPropertyRegistry registry) {
-    registry.add("FIXER_API_URL", () -> "http://" + fixerMock.getHost() + ":" + fixerMock.getMappedPort(8080));
+    registry.add("FIXER_API_URL",
+        () -> "http://" + fixerMock.getHost() + ":" + fixerMock.getMappedPort(8080));
     registry.add("FIXER_API_KEY", () -> "dummy-fixer-key");
   }
 
@@ -51,7 +53,7 @@ class FixerClientIntegrationTest {
   }
 
   @Test
-  void testGetCurrency() throws IOException {
+  void shouldReturnExpectedResponseWhenApiReturnsValidJson() throws IOException {
     String mockedResponse = Files.readString(
         Paths.get("src/test/resources/mock_responses/fixer-api.json")
     );
@@ -68,14 +70,14 @@ class FixerClientIntegrationTest {
         .base("USD")
         .timestamp(0)
         .rates(Map.of(
-           "GBP", new BigDecimal("0.75"),
+            "GBP", new BigDecimal("0.75"),
             "EUR", new BigDecimal("0.85")
         ))
         .build();
 
     CurrencyResponseAdapter actual = fixerApiClient.getClientResponse().orElse(null);
 
-    assertThat(actual).isEqualTo( new FixerResponseAdapter(expected));
+    assertThat(actual).isEqualTo(new FixerResponseAdapter(expected));
 
     verify(getRequestedFor(urlPathEqualTo("/latest"))
         .withQueryParam("access_key", equalTo("dummy-fixer-key")));

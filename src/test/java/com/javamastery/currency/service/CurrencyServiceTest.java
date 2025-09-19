@@ -2,6 +2,7 @@ package com.javamastery.currency.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.util.Currency;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +20,8 @@ class CurrencyServiceTest {
   }
 
   @Test
-  void testGetCurrencies() {
-   List<Currency> result = currencyService.getCurrencies();
+  void shouldReturnListOfCurrenciesWhenApiReturnValidData() {
+    List<Currency> result = currencyService.getCurrencies();
     assertThat(result.get(0)).isEqualTo(Currency.getInstance("CAD"));
     assertThat(result.get(1)).isEqualTo(Currency.getInstance("CHF"));
     assertThat(result.get(2)).isEqualTo(Currency.getInstance("EUR"));
@@ -28,25 +29,19 @@ class CurrencyServiceTest {
   }
 
   @Test
-  void testGetCurrencyById() {
+  void shouldReturnCurrencyFromListThatByIndex() {
     String result = currencyService.getCurrencyById(2);
     assertEquals("EUR", result);
   }
 
   @Test
-  void testAddCurrency() {
+  void shouldAddCurrencyToListAndReturnLogMessageIfOperationIsValid() {
     String result = currencyService.addCurrency(Currency.getInstance("JPY"));
     assertEquals("Currency JPY added successfully", result);
   }
 
   @Test
-  void testUpdateCurrency() {
-    String result = currencyService.updateCurrency(Currency.getInstance("EUR"));
-    assertEquals("Currency EUR updated successfully", result);
-  }
-
-  @Test
-  void testDeleteCurrency() {
+  void shouldDeleteCurrencyFromListAndReturnLogMessageIfOperationIsValid() {
     String result = currencyService.deleteCurrency(Currency.getInstance("GBP"));
     assertEquals("Currency GBP deleted successfully", result);
   }

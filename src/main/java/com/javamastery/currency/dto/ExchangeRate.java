@@ -6,8 +6,9 @@ import lombok.Builder;
 
 @Builder
 public record ExchangeRate(
-    BigDecimal amount ,
+    BigDecimal amount,
     Currency fromCurrency,
     Currency toCurrency,
     BigDecimal rate) {
+
 }

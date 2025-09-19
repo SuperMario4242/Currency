@@ -19,7 +19,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,7 +38,7 @@ class CurrencyControllerTest {
   private ExchangeRateService exchangeRateService;
 
   @Test
-  void testGetCurrency() throws Exception {
+  void shouldReturnAllCurrenciesAsJsonWhenGetCurrenciesIsCalled() throws Exception {
     List<Currency> currencies = new ArrayList<>();
     currencies.add(Currency.getInstance("CAD"));
     currencies.add(Currency.getInstance("CHF"));
@@ -56,7 +55,7 @@ class CurrencyControllerTest {
   }
 
   @Test
-  void testGetCurrencyById() throws Exception {
+  void shouldReturnCurrencyWhenCurrencyExistsById() throws Exception {
     when(currencyService.getCurrencyById(5)).thenReturn("USD");
     mockMvc.perform(get("/api/v1/currency/{id}", 5))
         .andExpect(status().isOk())
@@ -64,7 +63,7 @@ class CurrencyControllerTest {
   }
 
   @Test
-  void testAddCurrency() throws Exception {
+  void shouldAddCurrencyWhenValidCurrencyIsProvided() throws Exception {
     when(currencyService.addCurrency(Currency.getInstance("USD"))).thenReturn(
         "Currency USD added successfully");
     mockMvc.perform(post("/api/v1/currency").param("currency", "USD"))
@@ -73,16 +72,7 @@ class CurrencyControllerTest {
   }
 
   @Test
-  void testUpdateCurrency() throws Exception {
-    when(currencyService.updateCurrency(Currency.getInstance("USD"))).thenReturn(
-        "Currency USD updated successfully");
-    mockMvc.perform(put("/api/v1/currency").param("currency", "USD"))
-        .andExpect(status().isOk())
-        .andExpect(content().string("Currency USD updated successfully"));
-  }
-
-  @Test
-  void testDeleteCurrency() throws Exception {
+  void shouldDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
     when(currencyService.deleteCurrency(Currency.getInstance("USD"))).thenReturn(
         "Currency USD deleted successfully");
     mockMvc.perform(delete("/api/v1/currency").param("currency", "USD"))
@@ -91,7 +81,8 @@ class CurrencyControllerTest {
   }
 
   @Test
-  void testExchangeRate() throws Exception {
+  void shouldReturnExchangeRateWhenApiIsCalledWithProperFromAndToCurrencyAndAmount()
+      throws Exception {
     ExchangeRate rate = ExchangeRate.builder()
         .amount(BigDecimal.valueOf(100))
         .toCurrency(Currency.getInstance("USD"))

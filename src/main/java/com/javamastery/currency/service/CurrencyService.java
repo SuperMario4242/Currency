@@ -14,38 +14,33 @@ public class CurrencyService {
 
   private final List<Currency> supportedCurrencies = new ArrayList<>(
       List.of(
-      Currency.getInstance("CAD"),
-      Currency.getInstance("CHF"),
-      Currency.getInstance("EUR"),
-      Currency.getInstance("GBP")
-  ));
+          Currency.getInstance("CAD"),
+          Currency.getInstance("CHF"),
+          Currency.getInstance("EUR"),
+          Currency.getInstance("GBP")
+      ));
 
   private static final String CURRENCY = "Currency ";
 
   public List<Currency> getCurrencies() {
-    log.info("class CurrencyService method getCurrencies");
-    return new  ArrayList<>(supportedCurrencies);
+    log.info("class CurrencyService method getCurrencies gets list of supported currencies");
+    return new ArrayList<>(supportedCurrencies);
   }
 
   public String getCurrencyById(Integer id) {
-    log.info("class CurrencyService method getCurrencyById");
+    log.info("class CurrencyService method getCurrencyById gets currency from list by index");
     return supportedCurrencies.get(id).getCurrencyCode();
   }
 
   public String addCurrency(Currency currency) {
     supportedCurrencies.add(currency);
-    log.info("class CurrencyService method addCurrency");
+    log.info("class CurrencyService method addCurrency adds currency to list");
     return CURRENCY + currency.toString() + " added successfully";
-  }
-
-  public String updateCurrency(Currency currency) {
-    log.info("class CurrencyService method updateCurrency");
-    return CURRENCY + currency.toString() + " updated successfully";
   }
 
   public String deleteCurrency(Currency currency) {
     supportedCurrencies.remove(currency);
-    log.info("CurrencyService deleteCurrency");
+    log.info("class CurrencyService method deleteCurrency deletes currency from list");
     return CURRENCY + currency.toString() + " deleted successfully";
   }
 

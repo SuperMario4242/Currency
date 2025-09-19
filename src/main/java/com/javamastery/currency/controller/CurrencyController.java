@@ -29,43 +29,40 @@ public class CurrencyController {
 
   @GetMapping
   public List<Currency> getCurrencies() {
-    log.info("class CurrencyController method getCurrencies ");
+    log.info("class CurrencyController method getCurrencies get list of currencies from currencyService");
     return currencyService.getCurrencies();
   }
 
   @GetMapping("/exchange-rates")
-  public ExchangeRate getExchangeRates(@RequestParam BigDecimal amount, @RequestParam Currency fromCurrency, @RequestParam Currency toCurrency) {
+  public ExchangeRate getExchangeRates(
+      @RequestParam BigDecimal amount,
+      @RequestParam Currency fromCurrency,
+      @RequestParam Currency toCurrency) {
     log.info("class CurrencyController method getExchangeRates ");
-    return exchangeRateService.getExchangeRate(amount,fromCurrency,toCurrency);
+    return exchangeRateService.getExchangeRate(amount, fromCurrency, toCurrency);
   }
 
   @GetMapping("/{id}")
   public String getCurrencyById(@PathVariable Integer id) {
-    log.info("class CurrencyController method  getCurrencyById");
+    log.info("class CurrencyController method getCurrencyById get currency by id from currencyService's list");
     return currencyService.getCurrencyById(id);
   }
 
   @PostMapping
   public String addCurrency(@RequestParam Currency currency) {
-    log.info("class CurrencyController method addCurrency");
+    log.info("class CurrencyController method addCurrency adds currency to list in currencyService");
     return currencyService.addCurrency(currency);
   }
 
   @PostMapping("/refresh")
   public void refreshCurrencies() {
-    log.info("class CurrencyController method refreshCurrencies");
+    log.info("class CurrencyController method refreshCurrencies fetch currencies from external apis and choose best rates");
     exchangeRateService.getBestRates();
-  }
-
-  @PutMapping
-  public String updateCurrency(@RequestParam Currency currency) {
-    log.info("class CurrencyController method updateCurrency");
-    return currencyService.updateCurrency(currency);
   }
 
   @DeleteMapping
   public String deleteCurrency(@RequestParam Currency currency) {
-    log.info("class CurrencyController method deleteCurrency: ");
+    log.info("class CurrencyController method deleteCurrency deletes currency from list in currencyService");
     return currencyService.deleteCurrency(currency);
   }
 
