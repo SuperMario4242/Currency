@@ -8,8 +8,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
-import static com.github.tomakehurst.wiremock.client.WireMock.put;
-import static com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
@@ -22,6 +20,7 @@ import static org.slf4j.LoggerFactory.getLogger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.javamastery.currency.dto.CurrencyResponse;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -54,7 +53,8 @@ class CurrencyControllerIntegrationWithContainerTest {
   private String baseUrl;
 
   @Container
-  private static final WireMockContainer wireMockContainer = new WireMockContainer(DockerImageName.parse("wiremock/wiremock:3.13.1-1"))
+  private static final WireMockContainer wireMockContainer = new WireMockContainer(
+      DockerImageName.parse("wiremock/wiremock:3.13.1-1"))
       .withLogConsumer(new Slf4jLogConsumer(getLogger("WireMock")))
       .withExposedPorts(8080);
 
@@ -66,12 +66,12 @@ class CurrencyControllerIntegrationWithContainerTest {
   }
 
   @Test
-  void testGetCurrencies() throws Exception {
-    Map<Currency, Double> rates = new HashMap<>();
-    rates.put(Currency.getInstance("CAD"), 1.260046);
-    rates.put(Currency.getInstance("CHF"), 0.933058);
-    rates.put(Currency.getInstance("EUR"), 0.806942);
-    rates.put(Currency.getInstance("GBP"), 0.719154);
+  void shouldReturnAllCurrenciesAsJsonWhenGetCurrenciesApiIsCalled() throws Exception {
+    Map<Currency, BigDecimal> rates = new HashMap<>();
+    rates.put(Currency.getInstance("CAD"), BigDecimal.valueOf(1.260046));
+    rates.put(Currency.getInstance("CHF"), BigDecimal.valueOf(0.933058));
+    rates.put(Currency.getInstance("EUR"), BigDecimal.valueOf(0.806942));
+    rates.put(Currency.getInstance("GBP"), BigDecimal.valueOf(0.719154));
 
     CurrencyResponse response = CurrencyResponse.builder()
         .success(true)
@@ -91,10 +91,12 @@ class CurrencyControllerIntegrationWithContainerTest {
         .uri(URI.create(baseUrl + "/api/v1/currency"))
         .GET()
         .build();
-    HttpResponse<String> httpResponse = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    HttpResponse<String> httpResponse = httpClient.send(request,
+        HttpResponse.BodyHandlers.ofString());
 
     assertEquals(200, httpResponse.statusCode());
-    CurrencyResponse[] currenciesResponse = objectMapper.readValue(httpResponse.body(), CurrencyResponse[].class);
+    CurrencyResponse[] currenciesResponse = objectMapper.readValue(httpResponse.body(),
+        CurrencyResponse[].class);
     assertNotNull(currencies);
     assertEquals(1, currenciesResponse.length);
 
@@ -108,12 +110,12 @@ class CurrencyControllerIntegrationWithContainerTest {
   }
 
   @Test
-  void testGetCurrencyById() throws Exception {
+  void shouldReturnOneCurrencyByIdAsStringWhenApiIsCalled() throws Exception {
     stubFor(get(urlPathEqualTo("/api/v1/currency/1"))
         .willReturn(aResponse()
             .withStatus(200)
             .withHeader("Content-Type", "text/plain")
-            .withBody("Currency with id: 1")));
+            .withBody("USD")));
 
     HttpRequest request = HttpRequest.newBuilder()
         .uri(URI.create(baseUrl + "/api/v1/currency/1"))
@@ -122,13 +124,13 @@ class CurrencyControllerIntegrationWithContainerTest {
     HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
     assertEquals(200, response.statusCode());
-    assertEquals("Currency with id: 1", response.body());
+    assertEquals("USD", response.body());
 
     verify(getRequestedFor(urlEqualTo("/api/v1/currency/1")));
   }
 
   @Test
-  void testDeleteCurrency() throws Exception {
+  void shouldDeleteCurrencyWhenValidCurrencyIsProvidedAndApiIsCalled() throws Exception {
     stubFor(delete(urlPathEqualTo("/api/v1/currency"))
         .withQueryParam("currency", equalTo("USD"))
         .willReturn(aResponse()
@@ -152,7 +154,7 @@ class CurrencyControllerIntegrationWithContainerTest {
   }
 
   @Test
-  void testAddCurrency() throws Exception {
+  void shouldAddCurrencyWhenValidCurrencyIsProvidedAndApiIsCalled() throws Exception {
     stubFor(post(urlPathEqualTo("/api/v1/currency"))
         .withQueryParam("currency", equalTo("USD"))
         .willReturn(aResponse()
@@ -173,25 +175,4 @@ class CurrencyControllerIntegrationWithContainerTest {
         .withQueryParam("currency", equalTo("USD")));
   }
 
-  @Test
-  void testUpdateCurrency() throws Exception {
-    stubFor(put(urlPathEqualTo("/api/v1/currency"))
-        .withQueryParam("currency", equalTo("USD"))
-        .willReturn(aResponse()
-            .withStatus(200)
-            .withHeader("Content-Type", "text/plain")
-            .withBody("Currency USD updated successfully")));
-
-    HttpRequest request = HttpRequest.newBuilder()
-        .uri(URI.create(baseUrl + "/api/v1/currency?currency=USD"))
-        .PUT(HttpRequest.BodyPublishers.noBody())
-        .build();
-    HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-    assertEquals(200, response.statusCode());
-    assertEquals("Currency USD updated successfully", response.body());
-
-    verify(putRequestedFor(urlPathEqualTo("/api/v1/currency"))
-        .withQueryParam("currency", equalTo("USD")));
-  }
 }

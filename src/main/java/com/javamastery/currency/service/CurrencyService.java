@@ -1,13 +1,8 @@
 package com.javamastery.currency.service;
 
-import com.javamastery.currency.adapter.CurrencyResponseAdapter;
-import com.javamastery.currency.client.ExternalClient;
 import java.util.ArrayList;
 import java.util.Currency;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,52 +12,36 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CurrencyService {
 
-  private final List<ExternalClient> externalClients;
+  private final List<Currency> supportedCurrencies = new ArrayList<>(
+      List.of(
+          Currency.getInstance("CAD"),
+          Currency.getInstance("CHF"),
+          Currency.getInstance("EUR"),
+          Currency.getInstance("GBP")
+      ));
 
   private static final String CURRENCY = "Currency ";
 
   public List<Currency> getCurrencies() {
-
-    List<Currency> currencies = new ArrayList<>();
-    currencies.add(Currency.getInstance("CAD"));
-    currencies.add(Currency.getInstance("CHF"));
-    currencies.add(Currency.getInstance("EUR"));
-    currencies.add(Currency.getInstance("GBP"));
-
-    log.info("class CurrencyService method getCurrencies");
-
-    return currencies;
+    log.info("class CurrencyService method getCurrencies gets list of supported currencies");
+    return new ArrayList<>(supportedCurrencies);
   }
 
   public String getCurrencyById(Integer id) {
-    log.info("class CurrencyService method getCurrencyById");
-    return "Currency with id: " + id;
+    log.info("class CurrencyService method getCurrencyById gets currency from list by index");
+    return supportedCurrencies.get(id).getCurrencyCode();
   }
 
   public String addCurrency(Currency currency) {
-    log.info("class CurrencyService method addCurrency");
+    supportedCurrencies.add(currency);
+    log.info("class CurrencyService method addCurrency adds currency to list");
     return CURRENCY + currency.toString() + " added successfully";
   }
 
-  public String updateCurrency(Currency currency) {
-    log.info("class CurrencyService method updateCurrency");
-    return CURRENCY + currency.toString() + " updated successfully";
-  }
-
   public String deleteCurrency(Currency currency) {
-    log.info("CurrencyService deleteCurrency");
+    supportedCurrencies.remove(currency);
+    log.info("class CurrencyService method deleteCurrency deletes currency from list");
     return CURRENCY + currency.toString() + " deleted successfully";
-  }
-
-  public Set<CurrencyResponseAdapter> getExchangeRates() {
-    Set<CurrencyResponseAdapter> responses = new HashSet<>();
-    log.info("class CurrencyService method getExternalClients");
-
-    return externalClients.stream()
-        .map(externalClient -> {
-          responses.add(externalClient.getClientResponse().orElse(null));
-          return responses;
-        }).flatMap(Set::stream).collect(Collectors.toSet());
   }
 
 }
