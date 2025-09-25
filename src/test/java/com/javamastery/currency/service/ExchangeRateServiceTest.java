@@ -42,6 +42,9 @@ class ExchangeRateServiceTest {
 
   private ExchangeRateService exchangeRateService;
 
+  private Currency usd;
+  private Currency eur;
+
   @BeforeEach
   void setUp() {
     exchangeRateRepository = mock(ExchangeRateRepository.class);
@@ -54,13 +57,12 @@ class ExchangeRateServiceTest {
         exchangeRateRepository,
         currencyCacheService
     );
+     usd = Currency.getInstance("USD");
+     eur = Currency.getInstance("EUR");
   }
 
   @Test
   void shouldConvertAmountCorrectlyWhenExchangeRatesAreAvailable() {
-    Currency usd = Currency.getInstance("USD");
-    Currency eur = Currency.getInstance("EUR");
-
     ExchangeRateEntity usdEntity = new ExchangeRateEntity(1L, eur, usd, BigDecimal.valueOf(1.2),
         Instant.now());
     ExchangeRateEntity eurEntity = new ExchangeRateEntity(2L, eur, eur, BigDecimal.ONE,
@@ -76,8 +78,6 @@ class ExchangeRateServiceTest {
 
   @Test
   void shouldThrowExceptionWhenExchangeRateIsMissing() {
-    Currency usd = Currency.getInstance("USD");
-    Currency eur = Currency.getInstance("EUR");
 
     when(currencyCacheService.getExchangeRate(usd)).thenReturn(null);
 
@@ -111,40 +111,38 @@ class ExchangeRateServiceTest {
 
     ExchangeRateEntity exchangeRateEntity1 = new ExchangeRateEntity(
         null,
-        Currency.getInstance("EUR"),
-        Currency.getInstance("USD"),
+        eur,
+        usd,
         BigDecimal.valueOf(1.1),
         Instant.now());
 
     ExchangeRateEntity exchangeRateEntity2 = new ExchangeRateEntity(
         null,
-        Currency.getInstance("EUR"),
-        Currency.getInstance("EUR"),
+        eur,
+        eur,
         BigDecimal.valueOf(1),
         Instant.now());
 
-    when(currencyCacheService.getExchangeRate(Currency.getInstance("USD")))
+    when(currencyCacheService.getExchangeRate(usd))
         .thenReturn(exchangeRateEntity1);
-    when(currencyCacheService.getExchangeRate(Currency.getInstance("EUR")))
+    when(currencyCacheService.getExchangeRate(eur))
         .thenReturn(exchangeRateEntity2);
 
     exchangeRateService.getBestRates();
 
     ExchangeRate rate = exchangeRateService.getExchangeRate(
         BigDecimal.valueOf(100),
-        Currency.getInstance("USD"),
-        Currency.getInstance("EUR"));
+        usd,
+        eur);
 
     assertThat(rate.rate()).isEqualByComparingTo(new BigDecimal("90.91"));
-    assertThat(rate.fromCurrency()).isEqualTo(Currency.getInstance("USD"));
-    assertThat(rate.toCurrency()).isEqualTo(Currency.getInstance("EUR"));
+    assertThat(rate.fromCurrency()).isEqualTo(usd);
+    assertThat(rate.toCurrency()).isEqualTo(eur);
 
   }
 
   @Test
   void shouldSaveEntitiesWhenSavingExchangeRates() {
-    Currency eur = Currency.getInstance("EUR");
-    Currency usd = Currency.getInstance("USD");
 
     Map<Currency, Map<Currency, BigDecimal>> mockRates = new HashMap<>();
     mockRates.put(eur, Map.of(usd, BigDecimal.valueOf(1.1)));
@@ -159,10 +157,10 @@ class ExchangeRateServiceTest {
 
   @Test
   void shouldCalculatePercentageChangeWhenTrendDataIsAvailable() {
-    Currency fromCurrency = Currency.getInstance("USD");
+    Currency fromCurrency = usd;
     Currency toCurrency = Currency.getInstance("GBP");
 
-    Currency baseCurrency = Currency.getInstance("EUR");
+    Currency baseCurrency = eur;
 
     ExchangeRateEntity eurToUsdNew = new ExchangeRateEntity(
         null,
@@ -193,19 +191,19 @@ class ExchangeRateServiceTest {
         Instant.now().minus(7, ChronoUnit.DAYS));
 
     when(exchangeRateRepository.findTopByFromCurrencyAndToCurrencyOrderByTimestampDesc(
-        Currency.getInstance("EUR"), fromCurrency))
+        eur, fromCurrency))
         .thenReturn(Optional.of(eurToUsdNew));
 
     when(exchangeRateRepository.findTopByFromCurrencyAndToCurrencyOrderByTimestampDesc(
-        Currency.getInstance("EUR"), toCurrency))
+        eur, toCurrency))
         .thenReturn(Optional.of(eurToGbpNew));
 
     when(exchangeRateRepository.findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(
-        eq(Currency.getInstance("EUR")), eq(fromCurrency), any(Instant.class)))
+        eq(eur), eq(fromCurrency), any(Instant.class)))
         .thenReturn(Optional.of(eurToUsdOld));
 
     when(exchangeRateRepository.findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(
-        eq(Currency.getInstance("EUR")), eq(toCurrency), any(Instant.class)))
+        eq(eur), eq(toCurrency), any(Instant.class)))
         .thenReturn(Optional.of(eurToGbpOld));
 
     ExchangeRateTrendResponse response = exchangeRateService.getTrends(fromCurrency, toCurrency,
