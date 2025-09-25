@@ -25,6 +25,7 @@ public class CurrencyService {
         .map(CurrencyEntity::getCurrency)
         .toList();
   }
+
   @Transactional
   public String addCurrencies(List<Currency> currencies) {
     log.info("class CurrencyService method addCurrency adds currency to list");
@@ -46,10 +47,10 @@ public class CurrencyService {
   }
 
   @Transactional
-  public String deleteCurrencies(List<Currency>  currencies) {
+  public String deleteCurrencies(List<Currency> currencies) {
 
     if (currencies.isEmpty()) {
-     throw new IllegalArgumentException("Currencies are empty");
+      throw new IllegalArgumentException("Currencies are empty");
     }
 
     if (!currencyRepository.existsByCurrencyIn(currencies)) {

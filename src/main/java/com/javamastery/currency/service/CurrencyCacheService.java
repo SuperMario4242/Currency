@@ -23,7 +23,7 @@ public class CurrencyCacheService {
     return keys.stream().map(key -> redisTemplate.opsForValue().get(key)).toList();
   }
 
-  public ExchangeRateEntity getExchangeRate(Currency  currency) {
+  public ExchangeRateEntity getExchangeRate(Currency currency) {
     return redisTemplate.opsForValue().get(EXCHANGE_RATE_KEY + currency.getCurrencyCode());
   }
 
@@ -34,7 +34,7 @@ public class CurrencyCacheService {
   }
 
   public void deleteExchangeRate(ExchangeRateEntity exchangeRate) {
-      redisTemplate.delete(EXCHANGE_RATE_KEY + exchangeRate.getToCurrency());
+    redisTemplate.delete(EXCHANGE_RATE_KEY + exchangeRate.getToCurrency());
   }
 
 }

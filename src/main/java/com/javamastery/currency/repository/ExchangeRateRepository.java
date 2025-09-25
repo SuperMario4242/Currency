@@ -14,5 +14,6 @@ public interface ExchangeRateRepository extends JpaRepository<ExchangeRateEntity
       Currency fromCurrency, Currency toCurrency
   );
 
-  Optional<ExchangeRateEntity> findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(Currency fromCurrency, Currency toCurrency, Instant timestamp);
+  Optional<ExchangeRateEntity> findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(
+      Currency fromCurrency, Currency toCurrency, Instant timestamp);
 }

@@ -50,7 +50,7 @@ class ExchangeRateServiceTest {
     client2 = Mockito.mock(OpenExchangeClient.class);
 
     exchangeRateService = new ExchangeRateService(
-        List.of(client1,client2),
+        List.of(client1, client2),
         exchangeRateRepository,
         currencyCacheService
     );
@@ -61,8 +61,10 @@ class ExchangeRateServiceTest {
     Currency usd = Currency.getInstance("USD");
     Currency eur = Currency.getInstance("EUR");
 
-    ExchangeRateEntity usdEntity = new ExchangeRateEntity(1L, eur, usd, BigDecimal.valueOf(1.2), Instant.now());
-    ExchangeRateEntity eurEntity = new ExchangeRateEntity(2L, eur, eur, BigDecimal.ONE, Instant.now());
+    ExchangeRateEntity usdEntity = new ExchangeRateEntity(1L, eur, usd, BigDecimal.valueOf(1.2),
+        Instant.now());
+    ExchangeRateEntity eurEntity = new ExchangeRateEntity(2L, eur, eur, BigDecimal.ONE,
+        Instant.now());
 
     when(currencyCacheService.getExchangeRate(usd)).thenReturn(usdEntity);
     when(currencyCacheService.getExchangeRate(eur)).thenReturn(eurEntity);
@@ -162,14 +164,14 @@ class ExchangeRateServiceTest {
 
     Currency baseCurrency = Currency.getInstance("EUR");
 
-    ExchangeRateEntity eurToUsdNew =new ExchangeRateEntity(
+    ExchangeRateEntity eurToUsdNew = new ExchangeRateEntity(
         null,
         baseCurrency,
         fromCurrency,
         new BigDecimal("1.10"),
         Instant.now());
 
-    ExchangeRateEntity eurToGbpNew =    new ExchangeRateEntity(
+    ExchangeRateEntity eurToGbpNew = new ExchangeRateEntity(
         null,
         baseCurrency,
         toCurrency,
@@ -183,13 +185,12 @@ class ExchangeRateServiceTest {
         new BigDecimal("1.00"),
         Instant.now().minus(7, ChronoUnit.DAYS));
 
-    ExchangeRateEntity eurToGbpOld =  new ExchangeRateEntity(
+    ExchangeRateEntity eurToGbpOld = new ExchangeRateEntity(
         null,
         baseCurrency,
         toCurrency,
         new BigDecimal("0.80"),
         Instant.now().minus(7, ChronoUnit.DAYS));
-
 
     when(exchangeRateRepository.findTopByFromCurrencyAndToCurrencyOrderByTimestampDesc(
         Currency.getInstance("EUR"), fromCurrency))
@@ -207,7 +208,8 @@ class ExchangeRateServiceTest {
         eq(Currency.getInstance("EUR")), eq(toCurrency), any(Instant.class)))
         .thenReturn(Optional.of(eurToGbpOld));
 
-    ExchangeRateTrendResponse response = exchangeRateService.getTrends(fromCurrency, toCurrency, "1H");
+    ExchangeRateTrendResponse response = exchangeRateService.getTrends(fromCurrency, toCurrency,
+        "1H");
 
     assertThat(response.trendRatePercentage()).isEqualByComparingTo("2.272700");
   }

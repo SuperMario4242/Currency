@@ -26,10 +26,10 @@ public class ExchangeRateEntity {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Column(nullable = false,name = "from_currency")
+  @Column(nullable = false, name = "from_currency")
   private Currency fromCurrency;
 
-  @Column(nullable = false,name = "to_currency")
+  @Column(nullable = false, name = "to_currency")
   private Currency toCurrency;
 
   @Column

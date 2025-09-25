@@ -52,7 +52,8 @@ class CurrencyServiceTest {
 
   @Test
   void shouldDeleteCurrencyFromListAndReturnLogMessageIfOperationIsValid() {
-    when(currencyRepository.existsByCurrencyIn(List.of(Currency.getInstance("GBP")))).thenReturn(true);
+    when(currencyRepository.existsByCurrencyIn(List.of(Currency.getInstance("GBP")))).thenReturn(
+        true);
     String result = currencyService.deleteCurrencies(List.of(Currency.getInstance("GBP")));
     assertEquals("Currency/Currencies [GBP] deleted successfully", result);
   }
