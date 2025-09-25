@@ -110,26 +110,6 @@ class CurrencyControllerIntegrationWithContainerTest {
   }
 
   @Test
-  void shouldReturnOneCurrencyByIdAsStringWhenApiIsCalled() throws Exception {
-    stubFor(get(urlPathEqualTo("/api/v1/currency/1"))
-        .willReturn(aResponse()
-            .withStatus(200)
-            .withHeader("Content-Type", "text/plain")
-            .withBody("USD")));
-
-    HttpRequest request = HttpRequest.newBuilder()
-        .uri(URI.create(baseUrl + "/api/v1/currency/1"))
-        .GET()
-        .build();
-    HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-    assertEquals(200, response.statusCode());
-    assertEquals("USD", response.body());
-
-    verify(getRequestedFor(urlEqualTo("/api/v1/currency/1")));
-  }
-
-  @Test
   void shouldDeleteCurrencyWhenValidCurrencyIsProvidedAndApiIsCalled() throws Exception {
     stubFor(delete(urlPathEqualTo("/api/v1/currency"))
         .withQueryParam("currency", equalTo("USD"))
@@ -167,7 +147,6 @@ class CurrencyControllerIntegrationWithContainerTest {
         .POST(HttpRequest.BodyPublishers.noBody())
         .build();
     HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
     assertEquals(201, response.statusCode());
     assertEquals("Currency USD added successfully", response.body());
 

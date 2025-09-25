@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      runOnChange: true
+      author: Rafal
+      changes:
+        - sqlFile:
+            path: ./migrations/v1_create_exchange_rate_and_currency_table.sql
+            relativeToChangelogFile: true

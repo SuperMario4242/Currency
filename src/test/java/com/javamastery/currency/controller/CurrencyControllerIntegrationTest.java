@@ -1,6 +1,7 @@
 package com.javamastery.currency.controller;
 
 import com.javamastery.currency.dto.ExchangeRate;
+import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.service.CurrencyService;
 import com.javamastery.currency.service.ExchangeRateService;
 import java.math.BigDecimal;
@@ -63,28 +64,54 @@ class CurrencyControllerIntegrationTest {
   }
 
   @Test
-  void shouldReturnCurrencyWhenCurrencyExistsById() throws Exception {
-    String result = currencyService.getCurrencyById(1);
-    mockMvc.perform(get("/api/v1/currency/{id}", 1))
-        .andExpect(status().isOk())
-        .andExpect(content().string(result));
-  }
-
-  @Test
   void shouldAddCurrencyWhenValidCurrencyIsProvided() throws Exception {
-    String result = currencyService.addCurrency(Currency.getInstance("USD"));
+
+    try {
+      mockMvc.perform(delete("/api/v1/currency")
+              .param("currencies", "USD,EUR"))
+          .andExpect(status().isOk());
+    } catch (Exception ignored) {
+      throw new IllegalArgumentException("Currency do not exist");
+    }
+
     mockMvc.perform(post("/api/v1/currency")
-            .param("currency", "USD"))
+            .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string(result));
+        .andExpect(content().string("Currency/Currencies [USD, EUR] added successfully"));
   }
 
   @Test
   void shouldDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
-    String result = currencyService.deleteCurrency(Currency.getInstance("USD"));
+
+    try {
+      mockMvc.perform(post("/api/v1/currency")
+              .param("currencies", "USD,EUR"))
+          .andExpect(status().isOk());
+    } catch (Exception ignored) {
+      throw new IllegalArgumentException("Currency already exist");
+    }
+
     mockMvc.perform(delete("/api/v1/currency")
-            .param("currency", "USD"))
+            .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string(result));
+        .andExpect(content().string("Currency/Currencies [USD, EUR] deleted successfully"));
+  }
+
+  @Test
+  void shouldReturnExchangeRateTrendResponseWhenApiIsCalledWithProperFromAndToCurrencyAndPeriod()
+      throws Exception {
+
+    ExchangeRateTrendResponse exchangeRateTrendResponse = exchangeRateService.getTrends(
+        Currency.getInstance("USD"),
+        Currency.getInstance("EUR"), "12H");
+
+    String jsonResponse = objectMapper.writeValueAsString(exchangeRateTrendResponse);
+
+    mockMvc.perform(get("/api/v1/currency/trends")
+            .param("fromCurrency", "USD")
+            .param("toCurrency", "EUR")
+            .param("period", "12H"))
+        .andExpect(status().isOk())
+        .andExpect(content().json(jsonResponse));
   }
 }

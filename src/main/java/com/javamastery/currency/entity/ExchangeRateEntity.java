@@ -1,0 +1,41 @@
+package com.javamastery.currency.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Currency;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "exchange_rate")
+@Setter
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+public class ExchangeRateEntity {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @Column(nullable = false,name = "from_currency")
+  private Currency fromCurrency;
+
+  @Column(nullable = false,name = "to_currency")
+  private Currency toCurrency;
+
+  @Column
+  private BigDecimal rate;
+
+  @Column
+  private Instant timestamp;
+
+}
