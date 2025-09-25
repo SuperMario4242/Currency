@@ -18,7 +18,6 @@ public class FixerApiClient implements ExternalClient {
   @Value("${FIXER_API_KEY}")
   private String accessKey;
   private static final String ACCESS_KEY = "access_key";
-  private static final String BASE = "base";
   private static final String GET_LATEST_CURRENCY_RATE_PATH = "/latest";
   private final RestClient fixerApiRestClient;
 
