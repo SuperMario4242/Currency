@@ -191,10 +191,10 @@ public class ExchangeRateService {
       return endTime.minusSeconds(days * 86400);
     } else if (period.endsWith("M")) {
       long months = Long.parseLong(period.replace("M", ""));
-      return endTime.minusSeconds(months * 30L * 86400); // approx
+      return endTime.minusSeconds(months * 30L * 86400);
     } else if (period.endsWith("Y")) {
       long years = Long.parseLong(period.replace("Y", ""));
-      return endTime.minusSeconds(years * 365L * 86400); // approx
+      return endTime.minusSeconds(years * 365L * 86400);
     }
     throw new IllegalArgumentException("Invalid period format: " + period);
   }
