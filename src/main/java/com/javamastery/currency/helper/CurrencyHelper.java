@@ -1,5 +1,6 @@
 package com.javamastery.currency.helper;
 
+import java.time.LocalDateTime;
 import java.util.Currency;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -17,5 +18,19 @@ public class CurrencyHelper {
       log.warn("Skipping invalid currency code: {}", code);
       return false;
     }
+  }
+
+  public static LocalDateTime parsePeriod(String period, LocalDateTime endTime) {
+    long periodTime = Long.parseLong(period.substring(0, period.length() - 1));
+    if (period.endsWith("H")) {
+      return endTime.minusHours(periodTime);
+    } else if (period.endsWith("D")) {
+      return endTime.minusDays(periodTime);
+    } else if (period.endsWith("M")) {
+      return endTime.minusMonths(periodTime);
+    } else if (period.endsWith("Y")) {
+      return endTime.minusYears(periodTime);
+    }
+    throw new IllegalArgumentException("Invalid period format: " + period);
   }
 }

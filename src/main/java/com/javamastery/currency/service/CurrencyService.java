@@ -2,7 +2,7 @@ package com.javamastery.currency.service;
 
 import com.javamastery.currency.entity.CurrencyEntity;
 import com.javamastery.currency.repository.CurrencyRepository;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Currency;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -15,9 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CurrencyService {
 
-  private final CurrencyRepository currencyRepository;
-
   private static final String CURRENCY = "Currency/Currencies ";
+  private final CurrencyRepository currencyRepository;
 
   public List<Currency> getCurrencies() {
     log.info("class CurrencyService method getCurrencies gets list of supported currencies");
@@ -28,13 +27,13 @@ public class CurrencyService {
 
   @Transactional
   public String addCurrencies(List<Currency> currencies) {
-    log.info("class CurrencyService method addCurrency adds currency to list");
+    log.info("class CurrencyService method addCurrency adds currency to database");
     List<Currency> existingCurrencies = currencyRepository.findAll()
         .stream().map(CurrencyEntity::getCurrency).toList();
 
     List<CurrencyEntity> currencyEntities = currencies.stream()
         .filter(currency -> !existingCurrencies.contains(currency))
-        .map(currency -> new CurrencyEntity(null, currency, Instant.now()))
+        .map(currency -> new CurrencyEntity(null, currency, LocalDateTime.now()))
         .toList();
 
     if (!currencyEntities.isEmpty()) {
@@ -59,7 +58,7 @@ public class CurrencyService {
 
     currencyRepository.deleteAllByCurrencyIn(currencies);
 
-    log.info("class CurrencyService method deleteCurrency deletes currencies from list");
+    log.info("class CurrencyService method deleteCurrency deletes currencies from database");
     return CURRENCY + currencies + " deleted successfully";
   }
 

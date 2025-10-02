@@ -3,6 +3,7 @@ package com.javamastery.currency.controller;
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.service.CurrencyService;
+import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -33,6 +34,9 @@ class CurrencyControllerIntegrationTest {
 
   @Autowired
   private ExchangeRateService exchangeRateService;
+
+  @Autowired
+  private CurrencyTrendsService currencyTrendsService;
 
   @Autowired
   private ObjectMapper objectMapper;
@@ -66,14 +70,6 @@ class CurrencyControllerIntegrationTest {
   @Test
   void shouldAddCurrencyWhenValidCurrencyIsProvided() throws Exception {
 
-    try {
-      mockMvc.perform(delete("/api/v1/currency")
-              .param("currencies", "USD,EUR"))
-          .andExpect(status().isOk());
-    } catch (Exception ignored) {
-      throw new IllegalArgumentException("Currency do not exist");
-    }
-
     mockMvc.perform(post("/api/v1/currency")
             .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
@@ -82,15 +78,6 @@ class CurrencyControllerIntegrationTest {
 
   @Test
   void shouldDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
-
-    try {
-      mockMvc.perform(post("/api/v1/currency")
-              .param("currencies", "USD,EUR"))
-          .andExpect(status().isOk());
-    } catch (Exception ignored) {
-      throw new IllegalArgumentException("Currency already exist");
-    }
-
     mockMvc.perform(delete("/api/v1/currency")
             .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
@@ -101,7 +88,7 @@ class CurrencyControllerIntegrationTest {
   void shouldReturnExchangeRateTrendResponseWhenApiIsCalledWithProperFromAndToCurrencyAndPeriod()
       throws Exception {
 
-    ExchangeRateTrendResponse exchangeRateTrendResponse = exchangeRateService.getTrends(
+    ExchangeRateTrendResponse exchangeRateTrendResponse = currencyTrendsService.getTrends(
         Currency.getInstance("USD"),
         Currency.getInstance("EUR"), "12H");
 

@@ -3,7 +3,6 @@ package com.javamastery.currency.service;
 import com.javamastery.currency.entity.ExchangeRateEntity;
 import java.util.Currency;
 import java.util.List;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -12,15 +11,14 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CurrencyCacheService {
 
-  private final RedisTemplate<String, ExchangeRateEntity> redisTemplate;
   private static final String EXCHANGE_RATE_KEY = "exchangeRate:EUR:";
+  private final RedisTemplate<String, ExchangeRateEntity> redisTemplate;
 
   public List<ExchangeRateEntity> getExchangeRates() {
-    Set<String> keys = redisTemplate.keys(EXCHANGE_RATE_KEY);
-    if (keys == null) {
-      throw new IllegalArgumentException("No exchange rates found");
-    }
-    return keys.stream().map(key -> redisTemplate.opsForValue().get(key)).toList();
+    return redisTemplate.keys(EXCHANGE_RATE_KEY)
+        .stream()
+        .map(key -> redisTemplate.opsForValue().get(key))
+        .toList();
   }
 
   public ExchangeRateEntity getExchangeRate(Currency currency) {

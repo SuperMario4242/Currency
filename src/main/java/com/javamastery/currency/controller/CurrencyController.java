@@ -2,8 +2,8 @@ package com.javamastery.currency.controller;
 
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
-import com.javamastery.currency.helper.CurrencyHelper;
 import com.javamastery.currency.service.CurrencyService;
+import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class CurrencyController {
 
   private final CurrencyService currencyService;
-
   private final ExchangeRateService exchangeRateService;
+  private final CurrencyTrendsService currencyTrendsService;
 
   @GetMapping
   public List<Currency> getCurrencies() {
@@ -40,22 +40,13 @@ public class CurrencyController {
       @RequestParam Currency fromCurrency,
       @RequestParam Currency toCurrency) {
     log.info("class CurrencyController method getExchangeRates ");
-    if (!CurrencyHelper.isValidIsoCurrency(fromCurrency.getCurrencyCode())
-        || !CurrencyHelper.isValidIsoCurrency(toCurrency.getCurrencyCode())) {
-      throw new IllegalArgumentException("Invalid currency code");
-    }
     return exchangeRateService.getExchangeRate(amount, fromCurrency, toCurrency);
   }
 
   @GetMapping("/trends")
   public ExchangeRateTrendResponse getTrends(@RequestParam Currency fromCurrency,
       @RequestParam Currency toCurrency, @RequestParam String period) {
-
-    if (!CurrencyHelper.isValidIsoCurrency(fromCurrency.getCurrencyCode())
-        || !CurrencyHelper.isValidIsoCurrency(toCurrency.getCurrencyCode())) {
-      throw new IllegalArgumentException("Invalid currency code");
-    }
-    return exchangeRateService.getTrends(fromCurrency, toCurrency, period);
+    return currencyTrendsService.getTrends(fromCurrency, toCurrency, period);
   }
 
   @PostMapping

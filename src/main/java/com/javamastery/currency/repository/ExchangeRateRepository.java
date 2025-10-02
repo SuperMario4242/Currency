@@ -1,7 +1,7 @@
 package com.javamastery.currency.repository;
 
 import com.javamastery.currency.entity.ExchangeRateEntity;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Currency;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,5 +15,5 @@ public interface ExchangeRateRepository extends JpaRepository<ExchangeRateEntity
   );
 
   Optional<ExchangeRateEntity> findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(
-      Currency fromCurrency, Currency toCurrency, Instant timestamp);
+      Currency fromCurrency, Currency toCurrency, LocalDateTime timestamp);
 }

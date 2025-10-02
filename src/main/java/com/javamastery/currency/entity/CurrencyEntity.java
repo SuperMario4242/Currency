@@ -5,7 +5,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Currency;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,6 +24,6 @@ public class CurrencyEntity {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
   private Currency currency;
-  private Instant createdAt;
+  private LocalDateTime createdAt;
 
 }

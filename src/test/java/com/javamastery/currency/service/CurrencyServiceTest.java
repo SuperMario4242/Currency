@@ -7,7 +7,7 @@ import static org.mockito.Mockito.when;
 
 import com.javamastery.currency.entity.CurrencyEntity;
 import com.javamastery.currency.repository.CurrencyRepository;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Currency;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -30,10 +30,10 @@ class CurrencyServiceTest {
   @Test
   void shouldReturnListOfCurrenciesWhenApiReturnValidData() {
     when(currencyRepository.findAll()).thenReturn(List.of(
-        new CurrencyEntity(1L, Currency.getInstance("CAD"), Instant.now()),
-        new CurrencyEntity(2L, Currency.getInstance("CHF"), Instant.now()),
-        new CurrencyEntity(3L, Currency.getInstance("EUR"), Instant.now()),
-        new CurrencyEntity(4L, Currency.getInstance("GBP"), Instant.now())
+        new CurrencyEntity(1L, Currency.getInstance("CAD"), LocalDateTime.now()),
+        new CurrencyEntity(2L, Currency.getInstance("CHF"), LocalDateTime.now()),
+        new CurrencyEntity(3L, Currency.getInstance("EUR"), LocalDateTime.now()),
+        new CurrencyEntity(4L, Currency.getInstance("GBP"), LocalDateTime.now())
     ));
     List<Currency> result = currencyService.getCurrencies();
     assertThat(result.get(0)).isEqualTo(Currency.getInstance("CAD"));

@@ -2,7 +2,7 @@ package com.javamastery.currency.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.javamastery.currency.entity.ExchangeRateEntity;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -11,10 +11,10 @@ import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
+@RequiredArgsConstructor
 public class RedisConfiguration {
 
-  @Autowired
-  private ObjectMapper objectMapper;
+  private final ObjectMapper objectMapper;
 
   @Bean
   public RedisTemplate<String, ExchangeRateEntity> redisTemplate(RedisConnectionFactory factory) {

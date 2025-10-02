@@ -1,7 +1,7 @@
 package com.javamastery.currency.dto;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Currency;
 import lombok.Builder;
 
@@ -12,8 +12,8 @@ public record ExchangeRateTrendResponse(
     String period,
     BigDecimal lastRate,
     BigDecimal oldRate,
-    Instant lastTimestamp,
-    Instant oldTimestamp,
+    LocalDateTime lastTimestamp,
+    LocalDateTime oldTimestamp,
     BigDecimal trendRatePercentage
 ) {
 

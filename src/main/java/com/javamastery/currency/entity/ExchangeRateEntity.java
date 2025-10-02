@@ -1,13 +1,16 @@
 package com.javamastery.currency.entity;
 
+import com.javamastery.currency.model.ExternalExchangeProvider;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Currency;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -36,6 +39,10 @@ public class ExchangeRateEntity {
   private BigDecimal rate;
 
   @Column
-  private Instant timestamp;
+  private LocalDateTime timestamp;
+
+  @Column
+  @Enumerated(EnumType.STRING)
+  private ExternalExchangeProvider externalProvider;
 
 }
