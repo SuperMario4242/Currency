@@ -21,16 +21,21 @@ public class CurrencyHelper {
   }
 
   public static LocalDateTime parsePeriod(String period, LocalDateTime endTime) {
-    long periodTime = Long.parseLong(period.substring(0, period.length() - 1));
-    if (period.endsWith("H")) {
-      return endTime.minusHours(periodTime);
-    } else if (period.endsWith("D")) {
-      return endTime.minusDays(periodTime);
-    } else if (period.endsWith("M")) {
-      return endTime.minusMonths(periodTime);
-    } else if (period.endsWith("Y")) {
-      return endTime.minusYears(periodTime);
+    if (period == null || period.isEmpty()) {
+      throw new IllegalArgumentException("Period cannot be null or empty");
     }
-    throw new IllegalArgumentException("Invalid period format: " + period);
+
+    String unit = period.substring(period.length() - 1);
+    String numberPart = period.substring(0, period.length() - 1);
+
+    long periodTime = numberPart.isEmpty() ? 1 : Long.parseLong(numberPart);
+
+    return switch (unit) {
+      case "H" -> endTime.minusHours(periodTime);
+      case "D" -> endTime.minusDays(periodTime);
+      case "M" -> endTime.minusMonths(periodTime);
+      case "Y" -> endTime.minusYears(periodTime);
+      default -> throw new IllegalArgumentException("Invalid period format: " + period);
+    };
   }
 }
