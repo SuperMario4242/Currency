@@ -40,37 +40,37 @@ class CurrencyTrendsServiceTest {
 
     Currency baseCurrency = Currency.getInstance("EUR");
 
-    ExchangeRateEntity eurToUsdNew = new ExchangeRateEntity(
-        null,
-        baseCurrency,
-        fromCurrency,
-        new BigDecimal("1.10"),
-        LocalDateTime.now(),
-        ExternalExchangeProvider.OPEN_EXCHANGE);
+    ExchangeRateEntity eurToUsdNew = ExchangeRateEntity.builder()
+        .fromCurrency(baseCurrency)
+        .toCurrency(fromCurrency)
+        .rate(new BigDecimal("1.10"))
+        .timestamp(LocalDateTime.now())
+        .externalProvider(ExternalExchangeProvider.OPEN_EXCHANGE)
+        .build();
 
-    ExchangeRateEntity eurToGbpNew = new ExchangeRateEntity(
-        null,
-        baseCurrency,
-        toCurrency,
-        new BigDecimal("0.90"),
-        LocalDateTime.now(),
-        ExternalExchangeProvider.FIXER);
+    ExchangeRateEntity eurToGbpNew = ExchangeRateEntity.builder()
+        .fromCurrency(baseCurrency)
+        .toCurrency(toCurrency)
+        .rate(new BigDecimal("0.90"))
+        .timestamp(LocalDateTime.now())
+        .externalProvider(ExternalExchangeProvider.FIXER)
+        .build();
 
-    ExchangeRateEntity eurToUsdOld = new ExchangeRateEntity(
-        null,
-        baseCurrency,
-        fromCurrency,
-        new BigDecimal("1.00"),
-        LocalDateTime.now().minusDays(7),
-        ExternalExchangeProvider.FIXER);
+    ExchangeRateEntity eurToUsdOld = ExchangeRateEntity.builder()
+        .fromCurrency(baseCurrency)
+        .toCurrency(fromCurrency)
+        .rate(new BigDecimal("1.00"))
+        .timestamp(LocalDateTime.now().minusDays(7))
+        .externalProvider(ExternalExchangeProvider.FIXER)
+        .build();
 
-    ExchangeRateEntity eurToGbpOld = new ExchangeRateEntity(
-        null,
-        baseCurrency,
-        toCurrency,
-        new BigDecimal("0.80"),
-        LocalDateTime.now().minusDays(7),
-        ExternalExchangeProvider.OPEN_EXCHANGE);
+    ExchangeRateEntity eurToGbpOld = ExchangeRateEntity.builder()
+        .fromCurrency(baseCurrency)
+        .toCurrency(toCurrency)
+        .rate(new BigDecimal("0.80"))
+        .timestamp(LocalDateTime.now().minusDays(7))
+        .externalProvider(ExternalExchangeProvider.OPEN_EXCHANGE)
+        .build();
 
     when(exchangeRateRepository.findTopByFromCurrencyAndToCurrencyOrderByTimestampDesc(
         baseCurrency, fromCurrency))

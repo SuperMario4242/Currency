@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.service.CurrencyService;
+import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -39,6 +40,9 @@ class CurrencyControllerTest {
   @MockitoBean
   private ExchangeRateService exchangeRateService;
 
+  @MockitoBean
+  private CurrencyTrendsService  currencyTrendsService;
+
   @Test
   void shouldReturnAllCurrenciesAsJsonWhenGetCurrenciesIsCalled() throws Exception {
     List<Currency> currencies = new ArrayList<>();
@@ -65,7 +69,7 @@ class CurrencyControllerTest {
     );
 
     when(currencyService.addCurrencies(currencies)).thenReturn(
-        "Currencies [USD, EUR] added successfully");
+        true);
     mockMvc.perform(post("/api/v1/currency")
             .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
@@ -79,7 +83,7 @@ class CurrencyControllerTest {
         Currency.getInstance("EUR")
     );
     when(currencyService.deleteCurrencies(currencies)).thenReturn(
-        "Currencies [USD,EUR] deleted successfully");
+        true);
     mockMvc.perform(delete("/api/v1/currency").param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
         .andExpect(content().string("Currencies [USD,EUR] deleted successfully"));
@@ -129,7 +133,7 @@ class CurrencyControllerTest {
         .trendRatePercentage(BigDecimal.valueOf(1))
         .build();
 
-    when(exchangeRateService.getTrends(Currency.getInstance("USD"),
+    when(currencyTrendsService.getTrends(Currency.getInstance("USD"),
         Currency.getInstance("EUR"), "12H")).thenReturn(exchangeRateTrendResponse);
     String jsonResponse = objectMapper.writeValueAsString(exchangeRateTrendResponse);
 

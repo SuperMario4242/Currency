@@ -36,7 +36,7 @@ public class ExchangeRateService {
 
   @Scheduled(fixedRate = 3600000)
   public void getBestRates() {
-    List<ExchangeRateEntity> exchangeRateEntities = getExternalClientsResponses();
+    List<ExchangeRateEntity> exchangeRateEntities = getBestEurExchangeRate();
     saveExchangeRates(exchangeRateEntities);
   }
 
@@ -67,7 +67,7 @@ public class ExchangeRateService {
         .build();
   }
 
-  public List<ExchangeRateEntity> getExternalClientsResponses() {
+  public List<ExchangeRateEntity> getBestEurExchangeRate() {
     log.info(
         "class CurrencyService method getExternalClientsResponses as CurrencyResponseAdapter and inserts into List of ExchangeRateEntity with best rates");
     List<ExchangeRateEntity> allRates = externalClients.stream()

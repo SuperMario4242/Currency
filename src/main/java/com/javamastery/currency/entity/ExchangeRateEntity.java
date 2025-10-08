@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Currency;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,10 +24,12 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class ExchangeRateEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "id")
   private Long id;
 
   @Column(nullable = false, name = "from_currency")
@@ -35,13 +38,13 @@ public class ExchangeRateEntity {
   @Column(nullable = false, name = "to_currency")
   private Currency toCurrency;
 
-  @Column
+  @Column(nullable = false, name = "rate")
   private BigDecimal rate;
 
-  @Column
+  @Column(nullable = false, name = "timestamp")
   private LocalDateTime timestamp;
 
-  @Column
+  @Column(nullable = false, name = "external_provider")
   @Enumerated(EnumType.STRING)
   private ExternalExchangeProvider externalProvider;
 

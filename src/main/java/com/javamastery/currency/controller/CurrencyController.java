@@ -5,6 +5,7 @@ import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.service.CurrencyService;
 import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
+import jakarta.validation.constraints.NotEmpty;
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;
@@ -50,7 +51,7 @@ public class CurrencyController {
   }
 
   @PostMapping
-  public String addCurrency(@RequestParam List<Currency> currencies) {
+  public boolean addCurrency(@NotEmpty @RequestParam List<Currency> currencies) {
     log.info(
         "class CurrencyController method addCurrency adds currency to list in currencyService");
     return currencyService.addCurrencies(currencies);
@@ -64,7 +65,7 @@ public class CurrencyController {
   }
 
   @DeleteMapping
-  public String deleteCurrencies(@RequestParam List<Currency> currencies) {
+  public boolean deleteCurrencies(@NotEmpty @RequestParam List<Currency> currencies) {
     log.info(
         "class CurrencyController method deleteCurrency deletes currency from list in currencyService");
     return currencyService.deleteCurrencies(currencies);

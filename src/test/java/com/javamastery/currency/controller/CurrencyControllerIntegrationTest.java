@@ -73,7 +73,7 @@ class CurrencyControllerIntegrationTest {
     mockMvc.perform(post("/api/v1/currency")
             .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string("Currency/Currencies [USD, EUR] added successfully"));
+        .andExpect(content().string(String.valueOf(true)));
   }
 
   @Test
@@ -81,7 +81,7 @@ class CurrencyControllerIntegrationTest {
     mockMvc.perform(delete("/api/v1/currency")
             .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string("Currency/Currencies [USD, EUR] deleted successfully"));
+        .andExpect(content().string(String.valueOf(true)));
   }
 
   @Test

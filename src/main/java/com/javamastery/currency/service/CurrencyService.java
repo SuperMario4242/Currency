@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CurrencyService {
 
-  private static final String CURRENCY = "Currency/Currencies ";
   private final CurrencyRepository currencyRepository;
 
   public List<Currency> getCurrencies() {
@@ -26,40 +25,55 @@ public class CurrencyService {
   }
 
   @Transactional
-  public String addCurrencies(List<Currency> currencies) {
+  public boolean addCurrencies(List<Currency> currencies) {
     log.info("class CurrencyService method addCurrency adds currency to database");
     List<Currency> existingCurrencies = currencyRepository.findAll()
         .stream().map(CurrencyEntity::getCurrency).toList();
 
-    List<CurrencyEntity> currencyEntities = currencies.stream()
-        .filter(currency -> !existingCurrencies.contains(currency))
-        .map(currency -> new CurrencyEntity(null, currency, LocalDateTime.now()))
+    List<Currency> currenciesThatAlreadyExist = currencies.stream()
+        .filter(existingCurrencies::contains)
         .toList();
 
-    if (!currencyEntities.isEmpty()) {
-      currencyRepository.saveAll(currencyEntities);
-      log.info("New currencies added successfully");
-      return CURRENCY + currencies + " added successfully";
+    if (!currenciesThatAlreadyExist.isEmpty()) {
+      throw new IllegalArgumentException("Currencies already exist: " + currenciesThatAlreadyExist);
     }
 
-    return CURRENCY + currencies + " already exists";
+    List<CurrencyEntity> currencyEntities = currencies.stream()
+        .filter(currency -> !existingCurrencies.contains(currency))
+        .map(currency ->
+            CurrencyEntity
+                .builder()
+                .currency(currency)
+                .createdAt(LocalDateTime.now())
+                .build())
+        .toList();
+
+    if (currencyEntities.isEmpty()) {
+      log.info("No new currencies to add.");
+      return false;
+    }
+    currencyRepository.saveAll(currencyEntities);
+    log.info("Successfully added {} new currencies: {}", currencyEntities.size(), currencies);
+    return true;
   }
 
   @Transactional
-  public String deleteCurrencies(List<Currency> currencies) {
+  public boolean deleteCurrencies(List<Currency> currencies) {
+    log.info("class CurrencyService method deleteCurrency deletes currencies from database");
+    List<Currency> existingCurrencies = currencyRepository.findAll()
+        .stream().map(CurrencyEntity::getCurrency).toList();
 
-    if (currencies.isEmpty()) {
-      throw new IllegalArgumentException("Currencies are empty");
-    }
+    List<Currency> currencyThatDoNotExist = currencies.stream()
+        .filter(currency -> !existingCurrencies.contains(currency))
+        .toList();
 
-    if (!currencyRepository.existsByCurrencyIn(currencies)) {
-      throw new IllegalArgumentException("Currencies do not exists");
+    if (!currencyThatDoNotExist.isEmpty()) {
+      throw new IllegalArgumentException("Currencies do not exist: " + currencyThatDoNotExist);
     }
 
     currencyRepository.deleteAllByCurrencyIn(currencies);
-
-    log.info("class CurrencyService method deleteCurrency deletes currencies from database");
-    return CURRENCY + currencies + " deleted successfully";
+    log.info("Successfully deleted {} currencies: {}", currencies.size(), currencies);
+    return true;
   }
 
 }

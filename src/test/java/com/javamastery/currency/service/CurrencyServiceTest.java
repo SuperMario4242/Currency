@@ -1,7 +1,7 @@
 package com.javamastery.currency.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.when;
 
@@ -46,16 +46,16 @@ class CurrencyServiceTest {
   void shouldAddCurrencyToListAndReturnLogMessageIfOperationIsValid() {
 
     when(currencyRepository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
-    String result = currencyService.addCurrencies(List.of(Currency.getInstance("JPY")));
-    assertEquals("Currency/Currencies [JPY] added successfully", result);
+    boolean result = currencyService.addCurrencies(List.of(Currency.getInstance("JPY")));
+    assertTrue(result);
   }
 
   @Test
   void shouldDeleteCurrencyFromListAndReturnLogMessageIfOperationIsValid() {
     when(currencyRepository.existsByCurrencyIn(List.of(Currency.getInstance("GBP")))).thenReturn(
         true);
-    String result = currencyService.deleteCurrencies(List.of(Currency.getInstance("GBP")));
-    assertEquals("Currency/Currencies [GBP] deleted successfully", result);
+    boolean result = currencyService.deleteCurrencies(List.of(Currency.getInstance("GBP")));
+    assertTrue(result);
   }
 
 }

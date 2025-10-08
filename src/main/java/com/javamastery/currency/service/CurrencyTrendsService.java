@@ -2,12 +2,14 @@ package com.javamastery.currency.service;
 
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.entity.ExchangeRateEntity;
-import com.javamastery.currency.helper.CurrencyHelper;
 import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Currency;
+import java.util.Map;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,12 +18,23 @@ import org.springframework.stereotype.Service;
 public class CurrencyTrendsService {
 
   private static final int RATE_SCALE = 10;
+  private static final Currency CANONICAL_BASE = Currency.getInstance("EUR");
+  private static final Map<Character, ChronoUnit> UNIT_MAP = Map.of(
+      'H', ChronoUnit.HOURS,
+      'D', ChronoUnit.DAYS,
+      'M', ChronoUnit.MONTHS,
+      'Y', ChronoUnit.YEARS
+  );
   private final ExchangeRateRepository exchangeRateRepository;
 
   private final CurrencyCacheService currencyCacheService;
 
   public ExchangeRateTrendResponse getTrends(Currency fromCurrency, Currency toCurrency,
       String period) {
+
+    if (period == null || period.isBlank()) {
+      throw new IllegalArgumentException("Period cannot be null or empty");
+    }
 
     ExchangeRateEntity fromCurrencyEntity = currencyCacheService.getExchangeRate(fromCurrency);
 
@@ -31,22 +44,22 @@ public class CurrencyTrendsService {
 
     LocalDateTime end = LocalDateTime.now();
 
-    LocalDateTime start = CurrencyHelper.parsePeriod(period, end);
+    LocalDateTime start = getLocalDateTime(period, end);
 
     ExchangeRateEntity fromCurrencyExchangeRateEntity =
         exchangeRateRepository.findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(
-            Currency.getInstance("EUR"), fromCurrency, start).orElse(null);
+            CANONICAL_BASE, fromCurrency, start).orElse(null);
 
     ExchangeRateEntity toCurrencyExchangeRateEntity =
         exchangeRateRepository.findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(
-            Currency.getInstance("EUR"), toCurrency, start).orElse(null);
+            CANONICAL_BASE, toCurrency, start).orElse(null);
 
     BigDecimal oldConversionRate = getConversionRate(fromCurrencyExchangeRateEntity,
         toCurrencyExchangeRateEntity);
 
     BigDecimal percentageChange = lastConversionRate
         .subtract(oldConversionRate)
-        .divide(oldConversionRate, 6, RoundingMode.HALF_UP)
+        .divide(oldConversionRate, RATE_SCALE, RoundingMode.HALF_UP)
         .multiply(BigDecimal.valueOf(100));
 
     return ExchangeRateTrendResponse.builder()
@@ -61,7 +74,15 @@ public class CurrencyTrendsService {
 
   }
 
-  private BigDecimal getConversionRate(ExchangeRateEntity fromCurrencyEntity,
+  private static LocalDateTime getLocalDateTime(String period, LocalDateTime end) {
+    return end.minus(
+        period.substring(0, period.length() - 1).isEmpty() ? 1 : Long.parseLong(period.substring(0, period.length() - 1)),
+        Optional.ofNullable(UNIT_MAP.get(period.charAt(period.length() - 1)))
+            .orElseThrow(() -> new IllegalArgumentException("Invalid period unit: " + period.charAt(period.length() - 1))
+    ));
+  }
+
+  private static BigDecimal getConversionRate(ExchangeRateEntity fromCurrencyEntity,
       ExchangeRateEntity toCurrencyEntity) {
 
     if (fromCurrencyEntity == null || toCurrencyEntity == null) {
