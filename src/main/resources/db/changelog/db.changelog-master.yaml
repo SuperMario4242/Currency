@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: migrations/v1_create_exchange_rate_and_currency_table.xml
+      relativeToChangelogFile: true

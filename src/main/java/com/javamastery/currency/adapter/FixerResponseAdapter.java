@@ -26,7 +26,7 @@ public record FixerResponseAdapter(FixerClientResponse fixerClientResponse) impl
   @Override
   public LocalDateTime date() {
     return LocalDateTime.ofInstant(Instant.ofEpochSecond(fixerClientResponse.timestamp()),
-        ZoneId.of("UTC"));
+        ZoneId.systemDefault());
   }
 
   @Override

@@ -1,7 +1,9 @@
 package com.javamastery.currency.controller;
 
 import com.javamastery.currency.dto.ExchangeRate;
+import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.service.CurrencyService;
+import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -34,6 +36,9 @@ class CurrencyControllerIntegrationTest {
   private ExchangeRateService exchangeRateService;
 
   @Autowired
+  private CurrencyTrendsService currencyTrendsService;
+
+  @Autowired
   private ObjectMapper objectMapper;
 
   @Test
@@ -63,28 +68,37 @@ class CurrencyControllerIntegrationTest {
   }
 
   @Test
-  void shouldReturnCurrencyWhenCurrencyExistsById() throws Exception {
-    String result = currencyService.getCurrencyById(1);
-    mockMvc.perform(get("/api/v1/currency/{id}", 1))
-        .andExpect(status().isOk())
-        .andExpect(content().string(result));
-  }
-
-  @Test
   void shouldAddCurrencyWhenValidCurrencyIsProvided() throws Exception {
-    String result = currencyService.addCurrency(Currency.getInstance("USD"));
+
     mockMvc.perform(post("/api/v1/currency")
-            .param("currency", "USD"))
+            .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string(result));
+        .andExpect(content().string(String.valueOf(true)));
   }
 
   @Test
   void shouldDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
-    String result = currencyService.deleteCurrency(Currency.getInstance("USD"));
     mockMvc.perform(delete("/api/v1/currency")
-            .param("currency", "USD"))
+            .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string(result));
+        .andExpect(content().string(String.valueOf(true)));
+  }
+
+  @Test
+  void shouldReturnExchangeRateTrendResponseWhenApiIsCalledWithProperFromAndToCurrencyAndPeriod()
+      throws Exception {
+
+    ExchangeRateTrendResponse exchangeRateTrendResponse = currencyTrendsService.getTrends(
+        Currency.getInstance("USD"),
+        Currency.getInstance("EUR"), "12H");
+
+    String jsonResponse = objectMapper.writeValueAsString(exchangeRateTrendResponse);
+
+    mockMvc.perform(get("/api/v1/currency/trends")
+            .param("fromCurrency", "USD")
+            .param("toCurrency", "EUR")
+            .param("period", "12H"))
+        .andExpect(status().isOk())
+        .andExpect(content().json(jsonResponse));
   }
 }

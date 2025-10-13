@@ -1,7 +1,6 @@
 package com.javamastery.currency.config;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.web.client.RestClientSsl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
@@ -16,18 +15,16 @@ public class RestClientConfiguration {
   private String openExchangeBaseUrl;
 
   @Bean
-  public RestClient fixerApiRestClient(RestClientSsl restClientSsl) {
+  public RestClient fixerApiRestClient() {
     return RestClient.builder()
         .baseUrl(fixerBaseUrl)
-        .apply(restClientSsl.fromBundle("myApiBundle"))
         .build();
   }
 
   @Bean
-  public RestClient openExchangeApiRestClient(RestClientSsl restClientSsl) {
+  public RestClient openExchangeApiRestClient() {
     return RestClient.builder()
         .baseUrl(openExchangeBaseUrl)
-        .apply(restClientSsl.fromBundle("myApiBundle"))
         .build();
   }
 

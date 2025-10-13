@@ -1,22 +1,22 @@
 package com.javamastery.currency.service;
 
+import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.collectingAndThen;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toMap;
-import static java.util.stream.Collectors.toSet;
 
 import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.client.ExternalClient;
 import com.javamastery.currency.dto.ExchangeRate;
+import com.javamastery.currency.entity.ExchangeRateEntity;
+import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -27,42 +27,35 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class ExchangeRateService {
 
-  private Map<Currency, Map<Currency, BigDecimal>> bestCurrencies = new HashMap<>();
+  private static final int RATE_SCALE = 10;
+  private static final Currency CANONICAL_BASE = Currency.getInstance("EUR");
+
   private final List<ExternalClient> externalClients;
+  private final ExchangeRateRepository exchangeRateRepository;
+  private final CurrencyCacheService currencyCacheService;
 
   @Scheduled(fixedRate = 3600000)
   public void getBestRates() {
-    bestCurrencies = getExternalClientsResponses().stream()
-        .flatMap(response ->
-            response.rates().entrySet().stream()
-                .map(entry -> Map.entry(
-                    response.base(),
-                    Map.entry(entry.getKey(), entry.getValue())
-                ))
-        )
-        .collect(groupingBy(
-            Map.Entry::getKey,
-            collectingAndThen(toList(), list ->
-                list.stream()
-                    .collect(toMap(
-                        e -> e.getValue().getKey(),
-                        e -> e.getValue().getValue(),
-                        BigDecimal::max
-                    ))
-            )
-        ));
+    List<ExchangeRateEntity> exchangeRateEntities = getBestEurExchangeRate();
+    saveExchangeRates(exchangeRateEntities);
   }
 
   public ExchangeRate getExchangeRate(BigDecimal amount, Currency fromCurrency,
       Currency toCurrency) {
+    ExchangeRateEntity fromCurrencyEntity = currencyCacheService.getExchangeRate(fromCurrency);
 
-    if (bestCurrencies == null
-        || !bestCurrencies.containsKey(fromCurrency)
-        || !bestCurrencies.get(fromCurrency).containsKey(toCurrency)) {
+    ExchangeRateEntity toCurrencyEntity = currencyCacheService.getExchangeRate(toCurrency);
+
+    if (fromCurrencyEntity == null || toCurrencyEntity == null) {
       throw new IllegalArgumentException("Exchange rate not available for given currencies");
     }
 
-    BigDecimal rate = amount.multiply(bestCurrencies.get(fromCurrency).get(toCurrency))
+    BigDecimal fromRate = fromCurrencyEntity.getRate();
+    BigDecimal toRate = toCurrencyEntity.getRate();
+
+    BigDecimal conversionRate = toRate.divide(fromRate, RATE_SCALE, RoundingMode.HALF_UP);
+
+    BigDecimal rate = amount.multiply(conversionRate)
         .setScale(toCurrency.getDefaultFractionDigits(), RoundingMode.HALF_UP);
 
     return ExchangeRate
@@ -74,13 +67,74 @@ public class ExchangeRateService {
         .build();
   }
 
-  public Set<CurrencyResponseAdapter> getExternalClientsResponses() {
+  public List<ExchangeRateEntity> getBestEurExchangeRate() {
     log.info(
-        "class CurrencyService method getExternalClientsResponses as CurrencyResponseAdapter and inserts into Set");
-    return externalClients.stream()
+        "class CurrencyService method getExternalClientsResponses as CurrencyResponseAdapter and inserts into List of ExchangeRateEntity with best rates");
+    List<ExchangeRateEntity> allRates = externalClients.stream()
         .map(ExternalClient::getClientResponse)
         .flatMap(Optional::stream)
-        .collect(toSet());
+        .flatMap(this::mapToExchangeRateEntities)
+        .toList();
+
+    Map<Currency, ExchangeRateEntity> bestRates = allRates.stream()
+        .collect(groupingBy(
+            ExchangeRateEntity::getToCurrency,
+            collectingAndThen(
+                toList(),
+                list -> list.stream()
+                    .max(comparing(rate -> normalizeToCanonical(rate, allRates)))
+                    .orElseThrow(() -> new IllegalStateException("Empty rate list during best rate"))
+            )
+        ));
+
+    return bestRates.entrySet().stream()
+        .map(entry -> {
+          ExchangeRateEntity best = entry.getValue();
+          ExchangeRateEntity entity = new ExchangeRateEntity();
+          entity.setFromCurrency(CANONICAL_BASE);
+          entity.setToCurrency(entry.getKey());
+          entity.setRate(normalizeToCanonical(best, allRates).setScale(
+              entry.getKey().getDefaultFractionDigits(), RoundingMode.HALF_UP));
+          entity.setTimestamp(best.getTimestamp());
+          entity.setExternalProvider(best.getExternalProvider());
+          return entity;
+        })
+        .toList();
+  }
+
+  public void saveExchangeRates(List<ExchangeRateEntity> exchangeRates) {
+    exchangeRateRepository.saveAll(exchangeRates);
+    exchangeRates.forEach(currencyCacheService::saveExchangeRate);
+  }
+
+  private Stream<ExchangeRateEntity> mapToExchangeRateEntities(CurrencyResponseAdapter response) {
+    return response.rates().entrySet().stream()
+        .map(entry -> {
+          ExchangeRateEntity entity = new ExchangeRateEntity();
+          entity.setFromCurrency(response.base());
+          entity.setToCurrency(entry.getKey());
+          entity.setRate(entry.getValue());
+          entity.setTimestamp(response.date());
+          entity.setExternalProvider(response.provider());
+          return entity;
+        });
+  }
+
+  private BigDecimal normalizeToCanonical(ExchangeRateEntity rate,
+      List<ExchangeRateEntity> allRates) {
+    if (rate.getFromCurrency().equals(CANONICAL_BASE)) {
+      return rate.getRate();
+    }
+
+    return allRates.stream()
+        .filter(r -> r.getFromCurrency().equals(rate.getFromCurrency()) &&
+            r.getToCurrency().equals(CANONICAL_BASE) &&
+            r.getExternalProvider().equals(rate.getExternalProvider()))
+        .findFirst()
+        .map(r -> rate.getRate()
+            .divide(r.getRate(), RATE_SCALE, RoundingMode.HALF_UP))
+        .orElseThrow(() -> new IllegalStateException(
+            "Missing conversion path from " + rate.getFromCurrency() + " to " + CANONICAL_BASE));
   }
 
 }

@@ -2,12 +2,15 @@ package com.javamastery.currency.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.javamastery.currency.dto.ExchangeRate;
+import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.service.CurrencyService;
+import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -37,6 +40,9 @@ class CurrencyControllerTest {
   @MockitoBean
   private ExchangeRateService exchangeRateService;
 
+  @MockitoBean
+  private CurrencyTrendsService  currencyTrendsService;
+
   @Test
   void shouldReturnAllCurrenciesAsJsonWhenGetCurrenciesIsCalled() throws Exception {
     List<Currency> currencies = new ArrayList<>();
@@ -55,29 +61,32 @@ class CurrencyControllerTest {
   }
 
   @Test
-  void shouldReturnCurrencyWhenCurrencyExistsById() throws Exception {
-    when(currencyService.getCurrencyById(5)).thenReturn("USD");
-    mockMvc.perform(get("/api/v1/currency/{id}", 5))
-        .andExpect(status().isOk())
-        .andExpect(content().string("USD"));
-  }
-
-  @Test
   void shouldAddCurrencyWhenValidCurrencyIsProvided() throws Exception {
-    when(currencyService.addCurrency(Currency.getInstance("USD"))).thenReturn(
-        "Currency USD added successfully");
-    mockMvc.perform(post("/api/v1/currency").param("currency", "USD"))
+
+    List<Currency> currencies = List.of(
+        Currency.getInstance("USD"),
+        Currency.getInstance("EUR")
+    );
+
+    when(currencyService.addCurrencies(currencies)).thenReturn(
+        true);
+    mockMvc.perform(post("/api/v1/currency")
+            .param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string("Currency USD added successfully"));
+        .andExpect(content().string("Currencies [USD, EUR] added successfully"));
   }
 
   @Test
   void shouldDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
-    when(currencyService.deleteCurrency(Currency.getInstance("USD"))).thenReturn(
-        "Currency USD deleted successfully");
-    mockMvc.perform(delete("/api/v1/currency").param("currency", "USD"))
+    List<Currency> currencies = List.of(
+        Currency.getInstance("USD"),
+        Currency.getInstance("EUR")
+    );
+    when(currencyService.deleteCurrencies(currencies)).thenReturn(
+        true);
+    mockMvc.perform(delete("/api/v1/currency").param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string("Currency USD deleted successfully"));
+        .andExpect(content().string("Currencies [USD,EUR] deleted successfully"));
   }
 
   @Test
@@ -111,6 +120,30 @@ class CurrencyControllerTest {
     mockMvc.perform(post("/api/v1/currency/refresh"))
         .andExpect(status().isOk());
     verify(exchangeRateService).getBestRates();
+  }
+
+  @Test
+  void shouldReturnExchangeRateTrendResponseWhenApiIsCalledWithProperFromAndToCurrencyAndPeriod()
+      throws Exception {
+
+    ExchangeRateTrendResponse exchangeRateTrendResponse = ExchangeRateTrendResponse.builder()
+        .fromCurrency(Currency.getInstance("USD"))
+        .toCurrency(Currency.getInstance("EUR"))
+        .period("12H")
+        .trendRatePercentage(BigDecimal.valueOf(1))
+        .build();
+
+    when(currencyTrendsService.getTrends(Currency.getInstance("USD"),
+        Currency.getInstance("EUR"), "12H")).thenReturn(exchangeRateTrendResponse);
+    String jsonResponse = objectMapper.writeValueAsString(exchangeRateTrendResponse);
+
+    mockMvc.perform(get("/api/v1/currency/trends")
+            .param("fromCurrency", "USD")
+            .param("toCurrency", "EUR")
+            .param("period", "12H"))
+        .andExpect(status().isOk())
+        .andExpect(content().json(jsonResponse));
+
   }
 
 }

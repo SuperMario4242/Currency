@@ -15,10 +15,11 @@ import org.springframework.web.client.RestClient;
 @Slf4j
 public class FixerApiClient implements ExternalClient {
 
-  @Value("${FIXER_API_KEY}")
-  private String accessKey;
   private static final String ACCESS_KEY = "access_key";
   private static final String GET_LATEST_CURRENCY_RATE_PATH = "/latest";
+
+  @Value("${FIXER_API_KEY}")
+  private String accessKey;
   private final RestClient fixerApiRestClient;
 
   public Optional<CurrencyResponseAdapter> getClientResponse() {

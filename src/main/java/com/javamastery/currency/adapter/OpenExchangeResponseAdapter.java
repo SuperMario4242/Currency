@@ -26,7 +26,7 @@ public record OpenExchangeResponseAdapter(
   @Override
   public LocalDateTime date() {
     return LocalDateTime.ofInstant(Instant.ofEpochSecond(openExchangeClientResponse.timestamp()),
-        ZoneId.of("UTC"));
+        ZoneId.systemDefault());
   }
 
   @Override
