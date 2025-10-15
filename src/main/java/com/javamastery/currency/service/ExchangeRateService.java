@@ -9,6 +9,7 @@ import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.client.ExternalClient;
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.entity.ExchangeRateEntity;
+import com.javamastery.currency.exception.ExchangeRateNotAvailableException;
 import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -34,10 +35,14 @@ public class ExchangeRateService {
   private final ExchangeRateRepository exchangeRateRepository;
   private final CurrencyCacheService currencyCacheService;
 
-  @Scheduled(fixedRate = 3600000)
-  public void getBestRates() {
+  //@Scheduled(fixedRate = 3600000)
+  public boolean getBestRates() {
     List<ExchangeRateEntity> exchangeRateEntities = getBestEurExchangeRate();
+    if (exchangeRateEntities.isEmpty()) {
+      return false;
+    }
     saveExchangeRates(exchangeRateEntities);
+    return true;
   }
 
   public ExchangeRate getExchangeRate(BigDecimal amount, Currency fromCurrency,
@@ -47,7 +52,7 @@ public class ExchangeRateService {
     ExchangeRateEntity toCurrencyEntity = currencyCacheService.getExchangeRate(toCurrency);
 
     if (fromCurrencyEntity == null || toCurrencyEntity == null) {
-      throw new IllegalArgumentException("Exchange rate not available for given currencies");
+      throw new ExchangeRateNotAvailableException("Exchange rate not available for given currencies");
     }
 
     BigDecimal fromRate = fromCurrencyEntity.getRate();
@@ -83,7 +88,8 @@ public class ExchangeRateService {
                 toList(),
                 list -> list.stream()
                     .max(comparing(rate -> normalizeToCanonical(rate, allRates)))
-                    .orElseThrow(() -> new IllegalStateException("Empty rate list during best rate"))
+                    .orElseThrow(
+                        () -> new ExchangeRateNotAvailableException("Empty rate list during best rate"))
             )
         ));
 

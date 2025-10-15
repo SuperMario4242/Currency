@@ -1,6 +1,8 @@
 package com.javamastery.currency.service;
 
 import com.javamastery.currency.entity.CurrencyEntity;
+import com.javamastery.currency.exception.CurrenciesAlreadyExistException;
+import com.javamastery.currency.exception.CurrenciesDoNotExistException;
 import com.javamastery.currency.repository.CurrencyRepository;
 import java.time.LocalDateTime;
 import java.util.Currency;
@@ -35,7 +37,7 @@ public class CurrencyService {
         .toList();
 
     if (!currenciesThatAlreadyExist.isEmpty()) {
-      throw new IllegalArgumentException("Currencies already exist: " + currenciesThatAlreadyExist);
+      throw new CurrenciesAlreadyExistException("Currencies already exist: " + currenciesThatAlreadyExist);
     }
 
     List<CurrencyEntity> currencyEntities = currencies.stream()
@@ -68,7 +70,7 @@ public class CurrencyService {
         .toList();
 
     if (!currencyThatDoNotExist.isEmpty()) {
-      throw new IllegalArgumentException("Currencies do not exist: " + currencyThatDoNotExist);
+      throw new CurrenciesDoNotExistException("Currencies do not exist: " + currencyThatDoNotExist);
     }
 
     currencyRepository.deleteAllByCurrencyIn(currencies);

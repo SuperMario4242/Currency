@@ -3,6 +3,9 @@ package com.javamastery.currency.client;
 import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.adapter.FixerResponseAdapter;
 import com.javamastery.currency.dto.FixerClientResponse;
+import com.javamastery.currency.service.CurrencyService;
+import java.util.Currency;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,16 +20,21 @@ public class FixerApiClient implements ExternalClient {
 
   private static final String ACCESS_KEY = "access_key";
   private static final String GET_LATEST_CURRENCY_RATE_PATH = "/latest";
+  private static final String TARGET_CURRENCIES = "symbols";
 
   @Value("${FIXER_API_KEY}")
   private String accessKey;
   private final RestClient fixerApiRestClient;
+  private final CurrencyService currencyService;
 
   public Optional<CurrencyResponseAdapter> getClientResponse() {
+    List<Currency> targetedCurrencies = currencyService.getCurrencies();
+    String symbols = currenciesToString(targetedCurrencies);
     FixerClientResponse fixerClientResponse = fixerApiRestClient.get()
         .uri(uriBuilder -> uriBuilder
             .path(GET_LATEST_CURRENCY_RATE_PATH)
             .queryParam(ACCESS_KEY, accessKey)
+            .queryParam(TARGET_CURRENCIES, symbols)
             .build())
         .retrieve()
         .body(FixerClientResponse.class);

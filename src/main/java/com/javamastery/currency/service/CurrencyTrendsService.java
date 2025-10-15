@@ -2,12 +2,15 @@ package com.javamastery.currency.service;
 
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.entity.ExchangeRateEntity;
+import com.javamastery.currency.exception.ExchangeRateNotAvailableException;
+import com.javamastery.currency.exception.TrendNotAvailableException;
 import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Currency;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +32,15 @@ public class CurrencyTrendsService {
 
   private final CurrencyCacheService currencyCacheService;
 
+  private final CurrencyService currencyService;
+
   public ExchangeRateTrendResponse getTrends(Currency fromCurrency, Currency toCurrency,
       String period) {
+
+    List<Currency> suppoertedCurrencies = currencyService.getCurrencies();
+    if (!suppoertedCurrencies.contains(fromCurrency) || !suppoertedCurrencies.contains(toCurrency)) {
+      throw new TrendNotAvailableException("Trend not available for given currencies, supported currencies: " + suppoertedCurrencies );
+    }
 
     if (period == null || period.isBlank()) {
       throw new IllegalArgumentException("Period cannot be null or empty");
@@ -78,7 +88,7 @@ public class CurrencyTrendsService {
     return end.minus(
         period.substring(0, period.length() - 1).isEmpty() ? 1 : Long.parseLong(period.substring(0, period.length() - 1)),
         Optional.ofNullable(UNIT_MAP.get(period.charAt(period.length() - 1)))
-            .orElseThrow(() -> new IllegalArgumentException("Invalid period unit: " + period.charAt(period.length() - 1))
+            .orElseThrow(() -> new IllegalArgumentException("Invalid period unit: " + period.charAt(period.length() - 1) + " you can only use these: H,D,M,Y")
     ));
   }
 
@@ -86,7 +96,7 @@ public class CurrencyTrendsService {
       ExchangeRateEntity toCurrencyEntity) {
 
     if (fromCurrencyEntity == null || toCurrencyEntity == null) {
-      throw new IllegalArgumentException("Exchange rate not available for given currencies");
+      throw new ExchangeRateNotAvailableException("Exchange rate not available for given currencies");
     }
 
     BigDecimal fromRate = fromCurrencyEntity.getRate();
