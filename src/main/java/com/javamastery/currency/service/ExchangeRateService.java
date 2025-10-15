@@ -35,7 +35,7 @@ public class ExchangeRateService {
   private final ExchangeRateRepository exchangeRateRepository;
   private final CurrencyCacheService currencyCacheService;
 
-  //@Scheduled(fixedRate = 3600000)
+  @Scheduled(fixedRate = 3600000)
   public boolean getBestRates() {
     List<ExchangeRateEntity> exchangeRateEntities = getBestEurExchangeRate();
     if (exchangeRateEntities.isEmpty()) {
