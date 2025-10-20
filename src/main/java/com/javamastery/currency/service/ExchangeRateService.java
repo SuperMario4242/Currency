@@ -11,6 +11,7 @@ import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.entity.ExchangeRateEntity;
 import com.javamastery.currency.exception.ExchangeRateNotAvailableException;
 import com.javamastery.currency.exception.UnsupportedCurrenciesException;
+import com.javamastery.currency.helper.LoggingHelper;
 import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -82,7 +83,8 @@ public class ExchangeRateService {
 
   public List<ExchangeRateEntity> getBestEurExchangeRate() {
     log.info(
-        "class CurrencyService method getExternalClientsResponses as CurrencyResponseAdapter and inserts into List of ExchangeRateEntity with best rates");
+        "Method {} as CurrencyResponseAdapter and inserts into List of ExchangeRateEntity with best rates",
+        LoggingHelper.getCurrentMethod());
     List<ExchangeRateEntity> allRates = externalClients.stream()
         .map(ExternalClient::getClientResponse)
         .flatMap(Optional::stream)
