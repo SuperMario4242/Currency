@@ -3,7 +3,7 @@ package com.javamastery.currency.service;
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
 import com.javamastery.currency.entity.ExchangeRateEntity;
 import com.javamastery.currency.exception.ExchangeRateNotAvailableException;
-import com.javamastery.currency.exception.TrendNotAvailableException;
+import com.javamastery.currency.exception.UnsupportedCurrenciesException;
 import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -34,12 +34,12 @@ public class CurrencyTrendsService {
 
   private final CurrencyService currencyService;
 
-  public ExchangeRateTrendResponse getTrends(Currency fromCurrency, Currency toCurrency,
+  public Optional<ExchangeRateTrendResponse> getTrends(Currency fromCurrency, Currency toCurrency,
       String period) {
 
-    List<Currency> suppoertedCurrencies = currencyService.getCurrencies();
-    if (!suppoertedCurrencies.contains(fromCurrency) || !suppoertedCurrencies.contains(toCurrency)) {
-      throw new TrendNotAvailableException("Trend not available for given currencies, supported currencies: " + suppoertedCurrencies );
+    List<Currency> supportedCurrencies = currencyService.getCurrencies();
+    if (!supportedCurrencies.containsAll(List.of(fromCurrency, toCurrency))) {
+      throw new UnsupportedCurrenciesException("Given currencies not supported, supported currencies: " + supportedCurrencies );
     }
 
     if (period == null || period.isBlank()) {
@@ -72,7 +72,7 @@ public class CurrencyTrendsService {
         .divide(oldConversionRate, RATE_SCALE, RoundingMode.HALF_UP)
         .multiply(BigDecimal.valueOf(100));
 
-    return ExchangeRateTrendResponse.builder()
+    return Optional.ofNullable(ExchangeRateTrendResponse.builder()
         .fromCurrency(fromCurrency)
         .toCurrency(toCurrency)
         .period(period)
@@ -80,7 +80,7 @@ public class CurrencyTrendsService {
         .oldRate(oldConversionRate)
         .lastTimestamp(fromCurrencyEntity.getTimestamp())
         .oldTimestamp(fromCurrencyExchangeRateEntity.getTimestamp())
-        .trendRatePercentage(percentageChange).build();
+        .trendRatePercentage(percentageChange).build());
 
   }
 

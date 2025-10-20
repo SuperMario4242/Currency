@@ -3,9 +3,8 @@ package com.javamastery.currency.client;
 import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.adapter.OpenExchangeResponseAdapter;
 import com.javamastery.currency.dto.OpenExchangeClientResponse;
+import com.javamastery.currency.helper.SymbolHelper;
 import com.javamastery.currency.service.CurrencyService;
-import java.util.Currency;
-import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,18 +27,20 @@ public class OpenExchangeClient implements ExternalClient {
   private final CurrencyService currencyService;
 
   public Optional<CurrencyResponseAdapter> getClientResponse() {
-    List<Currency> targetedCurrencies = currencyService.getCurrencies();
-    String symbols = currenciesToString(targetedCurrencies);
     OpenExchangeClientResponse openExchangeClientResponse = openExchangeApiRestClient.get()
         .uri(uriBuilder -> uriBuilder
             .path(GET_LATEST_CURRENCY_RATE_PATH)
             .queryParam(APP_ID, appId)
-            .queryParam(TARGET_CURRENCIES, symbols)
+            .queryParam(TARGET_CURRENCIES, SymbolHelper.getSymbols(currencyService))
             .build())
         .retrieve()
         .body(OpenExchangeClientResponse.class);
 
-    return Optional.of(new OpenExchangeResponseAdapter(openExchangeClientResponse));
+    return Optional.ofNullable(getOpenExchangeResponseAdapter(openExchangeClientResponse));
+  }
+
+  private OpenExchangeResponseAdapter getOpenExchangeResponseAdapter(OpenExchangeClientResponse openExchangeClientResponse) {
+    return new OpenExchangeResponseAdapter(openExchangeClientResponse);
   }
 
 }

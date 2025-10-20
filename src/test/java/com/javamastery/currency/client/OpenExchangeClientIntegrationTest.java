@@ -19,8 +19,10 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Map;
+import java.util.TimeZone;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +51,11 @@ class OpenExchangeClientIntegrationTest {
     registry.add("OPEN_EXCHANGE_RATES_URL",
         () -> "http://" + openExchangeMock.getHost() + ":" + openExchangeMock.getMappedPort(8080));
     registry.add("OPEN_EXCHANGE_RATES_API_KEY", () -> "dummy-open-key");
+  }
+
+  @BeforeAll
+  static void setTimezone() {
+    TimeZone.setDefault(TimeZone.getTimeZone("Europe/Kyiv"));
   }
 
   @BeforeEach

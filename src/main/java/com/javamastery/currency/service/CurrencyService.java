@@ -3,6 +3,7 @@ package com.javamastery.currency.service;
 import com.javamastery.currency.entity.CurrencyEntity;
 import com.javamastery.currency.exception.CurrenciesAlreadyExistException;
 import com.javamastery.currency.exception.CurrenciesDoNotExistException;
+import com.javamastery.currency.helper.LoggingHelper;
 import com.javamastery.currency.repository.CurrencyRepository;
 import java.time.LocalDateTime;
 import java.util.Currency;
@@ -20,7 +21,7 @@ public class CurrencyService {
   private final CurrencyRepository currencyRepository;
 
   public List<Currency> getCurrencies() {
-    log.info("class CurrencyService method getCurrencies gets list of supported currencies");
+    log.info("Method {} gets list of supported currencies",LoggingHelper.getCurrentMethod());
     return currencyRepository.findAll().stream()
         .map(CurrencyEntity::getCurrency)
         .toList();
@@ -28,7 +29,7 @@ public class CurrencyService {
 
   @Transactional
   public boolean addCurrencies(List<Currency> currencies) {
-    log.info("class CurrencyService method addCurrency adds currency to database");
+    log.info("Method {} adds currency to database",LoggingHelper.getCurrentMethod());
     List<Currency> existingCurrencies = currencyRepository.findAll()
         .stream().map(CurrencyEntity::getCurrency).toList();
 
@@ -41,7 +42,6 @@ public class CurrencyService {
     }
 
     List<CurrencyEntity> currencyEntities = currencies.stream()
-        .filter(currency -> !existingCurrencies.contains(currency))
         .map(currency ->
             CurrencyEntity
                 .builder()
@@ -50,10 +50,6 @@ public class CurrencyService {
                 .build())
         .toList();
 
-    if (currencyEntities.isEmpty()) {
-      log.info("No new currencies to add.");
-      return false;
-    }
     currencyRepository.saveAll(currencyEntities);
     log.info("Successfully added {} new currencies: {}", currencyEntities.size(), currencies);
     return true;
@@ -61,7 +57,8 @@ public class CurrencyService {
 
   @Transactional
   public boolean deleteCurrencies(List<Currency> currencies) {
-    log.info("class CurrencyService method deleteCurrency deletes currencies from database");
+    log.info("Method {} deletes currencies from database",
+        LoggingHelper.getCurrentMethod());
     List<Currency> existingCurrencies = currencyRepository.findAll()
         .stream().map(CurrencyEntity::getCurrency).toList();
 
@@ -78,4 +75,7 @@ public class CurrencyService {
     return true;
   }
 
+  public void deleteAllCurrencies() {
+    currencyRepository.deleteAll();
+  }
 }

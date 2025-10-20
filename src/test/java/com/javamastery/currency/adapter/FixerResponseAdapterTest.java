@@ -41,7 +41,7 @@ class FixerResponseAdapterTest {
 
     assertThat(fixerResponseAdapter.base()).isEqualTo(Currency.getInstance("USD"));
     assertThat(fixerResponseAdapter.date()).isEqualTo(
-        LocalDateTime.ofInstant(Instant.ofEpochSecond(1757944841), ZoneId.of("UTC")));
+        LocalDateTime.ofInstant(Instant.ofEpochSecond(1757944841), ZoneId.systemDefault()));
     assertThat(fixerResponseAdapter.rates()).isEqualTo(expectedRates);
     assertThat(fixerResponseAdapter.provider()).isEqualTo(FIXER);
   }

@@ -10,6 +10,7 @@ import com.javamastery.currency.client.ExternalClient;
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.entity.ExchangeRateEntity;
 import com.javamastery.currency.exception.ExchangeRateNotAvailableException;
+import com.javamastery.currency.exception.UnsupportedCurrenciesException;
 import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -34,9 +35,10 @@ public class ExchangeRateService {
   private final List<ExternalClient> externalClients;
   private final ExchangeRateRepository exchangeRateRepository;
   private final CurrencyCacheService currencyCacheService;
+  private final CurrencyService currencyService;
 
   @Scheduled(fixedRate = 3600000)
-  public boolean getBestRates() {
+  public boolean fetchBestRates() {
     List<ExchangeRateEntity> exchangeRateEntities = getBestEurExchangeRate();
     if (exchangeRateEntities.isEmpty()) {
       return false;
@@ -45,8 +47,13 @@ public class ExchangeRateService {
     return true;
   }
 
-  public ExchangeRate getExchangeRate(BigDecimal amount, Currency fromCurrency,
+  public Optional<ExchangeRate> getExchangeRate(BigDecimal amount, Currency fromCurrency,
       Currency toCurrency) {
+
+    List<Currency> supportedCurrencies = currencyService.getCurrencies();
+    if (!supportedCurrencies.containsAll(List.of(fromCurrency, toCurrency))) {
+      throw new UnsupportedCurrenciesException("Given currencies not supported, supported currencies: " + supportedCurrencies );
+    }
     ExchangeRateEntity fromCurrencyEntity = currencyCacheService.getExchangeRate(fromCurrency);
 
     ExchangeRateEntity toCurrencyEntity = currencyCacheService.getExchangeRate(toCurrency);
@@ -63,13 +70,14 @@ public class ExchangeRateService {
     BigDecimal rate = amount.multiply(conversionRate)
         .setScale(toCurrency.getDefaultFractionDigits(), RoundingMode.HALF_UP);
 
-    return ExchangeRate
+    return Optional.ofNullable(
+        ExchangeRate
         .builder()
         .amount(amount)
         .fromCurrency(fromCurrency)
         .toCurrency(toCurrency)
         .rate(rate)
-        .build();
+        .build());
   }
 
   public List<ExchangeRateEntity> getBestEurExchangeRate() {

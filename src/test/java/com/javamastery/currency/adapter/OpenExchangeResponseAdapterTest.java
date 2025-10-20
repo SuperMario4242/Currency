@@ -40,7 +40,7 @@ class OpenExchangeResponseAdapterTest {
 
     assertThat(openExchangeResponseAdapter.base()).isEqualTo(Currency.getInstance("USD"));
     assertThat(openExchangeResponseAdapter.date()).isEqualTo(
-        LocalDateTime.ofInstant(Instant.ofEpochSecond(1757944841), ZoneId.of("UTC")));
+        LocalDateTime.ofInstant(Instant.ofEpochSecond(1757944841),ZoneId.systemDefault()));
     assertThat(openExchangeResponseAdapter.rates()).isEqualTo(expectedRates);
     assertThat(openExchangeResponseAdapter.provider()).isEqualTo(OPEN_EXCHANGE);
 

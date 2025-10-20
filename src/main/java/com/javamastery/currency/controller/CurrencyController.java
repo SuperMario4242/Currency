@@ -2,6 +2,7 @@ package com.javamastery.currency.controller;
 
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
+import com.javamastery.currency.helper.LoggingHelper;
 import com.javamastery.currency.service.CurrencyService;
 import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
@@ -9,9 +10,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -44,7 +47,7 @@ public class CurrencyController {
   @GetMapping
   public ResponseEntity<List<Currency>> getCurrencies() {
     log.info(
-        "class CurrencyController method getCurrencies get list of currencies from currencyService");
+        "method {} get list of currencies from currencyService", LoggingHelper.getCurrentMethod());
     List<Currency> currencies = currencyService.getCurrencies();
     if (currencies.isEmpty()) {
       return ResponseEntity.noContent().build();
@@ -62,12 +65,14 @@ public class CurrencyController {
       @ApiResponse(responseCode = "404", description = "Exchange rate is not available")
   })
   @GetMapping("/exchange-rates")
-  public ExchangeRate getExchangeRates(
+  public ResponseEntity<ExchangeRate> getExchangeRates(
       @RequestParam BigDecimal amount,
       @RequestParam Currency fromCurrency,
       @RequestParam Currency toCurrency) {
-    log.info("class CurrencyController method getExchangeRates ");
-    return exchangeRateService.getExchangeRate(amount, fromCurrency, toCurrency);
+    log.info("method {} gets exchange rate ", LoggingHelper.getCurrentMethod());
+    return exchangeRateService.getExchangeRate(amount, fromCurrency, toCurrency)
+        .map(ResponseEntity::ok)
+        .orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   @Operation(summary = "Get trends",
@@ -79,9 +84,11 @@ public class CurrencyController {
       @ApiResponse(responseCode = "404", description = "Trend is not available")
   })
   @GetMapping("/trends")
-  public ExchangeRateTrendResponse getTrends(@RequestParam Currency fromCurrency,
+  public ResponseEntity<ExchangeRateTrendResponse> getTrends(@RequestParam Currency fromCurrency,
       @RequestParam Currency toCurrency, @RequestParam String period) {
-    return currencyTrendsService.getTrends(fromCurrency, toCurrency, period);
+    return currencyTrendsService.getTrends(fromCurrency, toCurrency, period)
+        .map(ResponseEntity::ok)
+        .orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   @Operation(summary = "Add currencies",
@@ -91,19 +98,26 @@ public class CurrencyController {
   @ApiResponses(value = {
       @ApiResponse(responseCode = "201", description = "Currencies added successfully"),
       @ApiResponse(responseCode = "409", description = "Currencies already exist"),
-      @ApiResponse(responseCode = "500", description = "Internal server error")
   })
   @PostMapping
-  public ResponseEntity<Boolean> addCurrency(@NotEmpty @RequestParam List<Currency> currencies) {
-    log.info(
-        "class CurrencyController method addCurrency adds currency to list in currencyService");
+  public ResponseEntity<Boolean> addCurrency(
+      @NotNull @NotEmpty @RequestParam List<Currency> currencies) {
 
-    boolean added = currencyService.addCurrencies(currencies);
-    if (added) {
-      return ResponseEntity.status(HttpStatus.CREATED).build();
+    List<Currency> validCurrencies = currencies.stream()
+        .filter(Objects::nonNull)
+        .toList();
+
+    if (validCurrencies.isEmpty()) {
+      throw new IllegalArgumentException("No valid currencies provided");
     }
 
-    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    log.info("method {} adds currency to list in currencyService",
+        LoggingHelper.getCurrentMethod());
+
+    currencyService.addCurrencies(currencies);
+
+    return ResponseEntity.status(HttpStatus.CREATED).build();
+
   }
 
   @Operation(summary = "Refresh",
@@ -113,24 +127,20 @@ public class CurrencyController {
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Latest currencies fetched successfully"),
       @ApiResponse(responseCode = "404", description = "No currencies found from external APIs"),
-      @ApiResponse(responseCode = "500", description = "Failed to fetch or process exchange rates")
   })
   @PostMapping("/refresh")
   public ResponseEntity<Void> refreshCurrencies() {
     log.info(
-        "class CurrencyController method refreshCurrencies fetch currencies from external apis and choose best rates");
-    try {
-      boolean success = exchangeRateService.getBestRates();
+        "method {} fetch currencies from external apis and choose best rates",
+        LoggingHelper.getCurrentMethod());
+    boolean success = exchangeRateService.fetchBestRates();
 
-      if (!success) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-      }
-
-      return ResponseEntity.ok().build();
-    } catch (Exception e) {
-      log.error("Failed to fetch exchange rates", e);
-      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    if (!success) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
+
+    return ResponseEntity.ok().build();
+
   }
 
   @Operation(summary = "Delete currencies",
@@ -140,13 +150,22 @@ public class CurrencyController {
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Currencies deleted successfully"),
       @ApiResponse(responseCode = "404", description = "Currencies do not exist"),
-      @ApiResponse(responseCode = "500", description = "Internal server error")
   })
   @DeleteMapping
-  public boolean deleteCurrencies(@NotEmpty @RequestParam List<Currency> currencies) {
-    log.info(
-        "class CurrencyController method deleteCurrency deletes currency from list in currencyService");
-      return currencyService.deleteCurrencies(currencies);
+  public ResponseEntity<Boolean> deleteCurrencies(
+      @NotEmpty @NotEmpty @RequestParam List<Currency> currencies) {
+
+    List<Currency> validCurrencies = currencies.stream()
+        .filter(Objects::nonNull)
+        .toList();
+
+    if (validCurrencies.isEmpty()) {
+      throw new IllegalArgumentException("No valid currencies provided");
+    }
+
+    log.info("method {} deletes currency from list in currencyService",
+        LoggingHelper.getCurrentMethod());
+    return ResponseEntity.ok(currencyService.deleteCurrencies(currencies));
   }
 
 }

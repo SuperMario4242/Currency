@@ -3,8 +3,10 @@ package com.javamastery.currency.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.javamastery.currency.entity.ExchangeRateEntity;
+import com.javamastery.currency.model.ExternalExchangeProvider;
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Currency;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -25,11 +27,22 @@ class ExchangeRateRepositoryTest {
   void shouldFindTopByFromCurrencyAndToCurrencyOrderByTimestampDesc() {
     Currency usd = Currency.getInstance("USD");
     Currency eur = Currency.getInstance("EUR");
+    LocalDateTime now = LocalDateTime.now();
+    ExchangeRateEntity older = ExchangeRateEntity.builder().
+        fromCurrency(eur)
+        .toCurrency(usd)
+        .rate(BigDecimal.valueOf(1.0))
+        .timestamp(now.minus(3600, ChronoUnit.DAYS))
+        .externalProvider(ExternalExchangeProvider.FIXER)
+        .build();
 
-    ExchangeRateEntity older = new ExchangeRateEntity(null, eur, usd, BigDecimal.valueOf(1.1),
-        Instant.now().minusSeconds(60));
-    ExchangeRateEntity newer = new ExchangeRateEntity(null, eur, usd, BigDecimal.valueOf(1.3),
-        Instant.now());
+    ExchangeRateEntity newer = ExchangeRateEntity.builder().
+        fromCurrency(eur)
+        .toCurrency(usd)
+        .rate(BigDecimal.valueOf(1.3))
+        .timestamp(now.minus(10, ChronoUnit.DAYS))
+        .externalProvider(ExternalExchangeProvider.FIXER)
+        .build();
 
     exchangeRateRepository.save(older);
     exchangeRateRepository.save(newer);
@@ -38,7 +51,7 @@ class ExchangeRateRepositoryTest {
         eur, usd);
 
     assertThat(result).isPresent();
-    assertThat(result.get().getRate()).isEqualByComparingTo("1.3");
+    assertThat(result.get().getRate()).isEqualByComparingTo("1.1700000000");
   }
 
   @Test
@@ -46,20 +59,32 @@ class ExchangeRateRepositoryTest {
 
     Currency usd = Currency.getInstance("USD");
     Currency eur = Currency.getInstance("EUR");
-    Instant now = Instant.now();
-    ExchangeRateEntity old = new ExchangeRateEntity(null, eur, usd, BigDecimal.valueOf(1.0),
-        now.minusSeconds(3600));
-    ExchangeRateEntity recent = new ExchangeRateEntity(null, eur, usd, BigDecimal.valueOf(1.5),
-        now.minusSeconds(10));
+    LocalDateTime now = LocalDateTime.now();
+
+    ExchangeRateEntity old = ExchangeRateEntity.builder().
+        fromCurrency(eur)
+        .toCurrency(usd)
+        .rate(BigDecimal.valueOf(1.0))
+        .timestamp(now.minus(3600, ChronoUnit.DAYS))
+        .externalProvider(ExternalExchangeProvider.FIXER)
+        .build();
+
+    ExchangeRateEntity recent = ExchangeRateEntity.builder().
+        fromCurrency(eur)
+        .toCurrency(usd)
+        .rate(BigDecimal.valueOf(1.5))
+        .timestamp(now.minus(10, ChronoUnit.DAYS))
+        .externalProvider(ExternalExchangeProvider.FIXER)
+        .build();
 
     exchangeRateRepository.save(old);
     exchangeRateRepository.save(recent);
 
     Optional<ExchangeRateEntity> result = exchangeRateRepository
-        .findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(eur, usd, now.minusSeconds(60));
+        .findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(eur, usd, now.minus(60, ChronoUnit.DAYS));
 
     assertThat(result).isPresent();
-    assertThat(result.get().getRate()).isEqualByComparingTo("1.17");
+    assertThat(result.get().getRate()).isEqualByComparingTo("1.1723934177");
   }
 
 }

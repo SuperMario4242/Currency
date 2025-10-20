@@ -8,6 +8,7 @@ import com.javamastery.currency.service.ExchangeRateService;
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -22,8 +25,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
+@Testcontainers
+@Transactional
 class CurrencyControllerIntegrationTest {
 
   @Autowired
@@ -53,8 +58,8 @@ class CurrencyControllerIntegrationTest {
 
   @Test
   void shouldReturnExpectedExchangeRateWhenGetExchangeRatesIsCalled() throws Exception {
-    exchangeRateService.getBestRates();
-    ExchangeRate currencies = exchangeRateService.getExchangeRate(
+    exchangeRateService.fetchBestRates();
+    Optional<ExchangeRate> currencies = exchangeRateService.getExchangeRate(
         BigDecimal.valueOf(100),
         Currency.getInstance("USD"),
         Currency.getInstance("EUR"));
@@ -69,26 +74,31 @@ class CurrencyControllerIntegrationTest {
 
   @Test
   void shouldAddCurrencyWhenValidCurrencyIsProvided() throws Exception {
-
+    currencyService.deleteAllCurrencies();
     mockMvc.perform(post("/api/v1/currency")
             .param("currencies", "USD,EUR"))
-        .andExpect(status().isOk())
-        .andExpect(content().string(String.valueOf(true)));
+        .andExpect(status().isCreated());
   }
 
   @Test
-  void shouldDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
+  void shouldFailWhenCurrencyAlreadyExists() throws Exception {
+    mockMvc.perform(post("/api/v1/currency")
+            .param("currencies", "USD"))
+        .andExpect(status().isConflict());
+  }
+
+  @Test
+  void shouldAddCurrencyAndDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
     mockMvc.perform(delete("/api/v1/currency")
             .param("currencies", "USD,EUR"))
-        .andExpect(status().isOk())
-        .andExpect(content().string(String.valueOf(true)));
+        .andExpect(status().isOk());
   }
 
   @Test
   void shouldReturnExchangeRateTrendResponseWhenApiIsCalledWithProperFromAndToCurrencyAndPeriod()
       throws Exception {
 
-    ExchangeRateTrendResponse exchangeRateTrendResponse = currencyTrendsService.getTrends(
+    Optional<ExchangeRateTrendResponse> exchangeRateTrendResponse = currencyTrendsService.getTrends(
         Currency.getInstance("USD"),
         Currency.getInstance("EUR"), "12H");
 
