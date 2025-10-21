@@ -36,10 +36,10 @@ public class OpenExchangeClient implements ExternalClient {
         .retrieve()
         .body(OpenExchangeClientResponse.class);
 
-    return Optional.ofNullable(getOpenExchangeResponseAdapter(openExchangeClientResponse));
+    return Optional.ofNullable(wrapResponseToOpenExchangeResponseAdapter(openExchangeClientResponse));
   }
 
-  private OpenExchangeResponseAdapter getOpenExchangeResponseAdapter(OpenExchangeClientResponse openExchangeClientResponse) {
+  private OpenExchangeResponseAdapter wrapResponseToOpenExchangeResponseAdapter(OpenExchangeClientResponse openExchangeClientResponse) {
     return new OpenExchangeResponseAdapter(openExchangeClientResponse);
   }
 

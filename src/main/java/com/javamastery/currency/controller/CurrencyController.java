@@ -97,24 +97,28 @@ public class CurrencyController {
   )
   @ApiResponses(value = {
       @ApiResponse(responseCode = "201", description = "Currencies added successfully"),
+      @ApiResponse(responseCode = "400", description = "Bad request"),
       @ApiResponse(responseCode = "409", description = "Currencies already exist"),
   })
   @PostMapping
-  public ResponseEntity<Boolean> addCurrency(
-      @NotNull @NotEmpty @RequestParam List<Currency> currencies) {
+  public ResponseEntity<Boolean> addCurrencies(@NotEmpty @RequestParam List<Currency> currencies) {
+
+    if (currencies == null) {
+      return ResponseEntity.badRequest().build();
+    }
 
     List<Currency> validCurrencies = currencies.stream()
         .filter(Objects::nonNull)
         .toList();
 
     if (validCurrencies.isEmpty()) {
-      throw new IllegalArgumentException("No valid currencies provided");
+      return ResponseEntity.badRequest().build();
     }
 
-    log.info("method {} adds currency to list in currencyService",
-        LoggingHelper.getCurrentMethod());
+    log.info("Method {} adds currencies {} to database in currencyService",
+        LoggingHelper.getCurrentMethod(), validCurrencies);
 
-    currencyService.addCurrencies(currencies);
+    currencyService.addCurrencies(validCurrencies);
 
     return ResponseEntity.status(HttpStatus.CREATED).build();
 
@@ -126,7 +130,7 @@ public class CurrencyController {
   )
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Latest currencies fetched successfully"),
-      @ApiResponse(responseCode = "404", description = "No currencies found from external APIs"),
+      @ApiResponse(responseCode = "204", description = "No currencies found from external APIs"),
   })
   @PostMapping("/refresh")
   public ResponseEntity<Void> refreshCurrencies() {
@@ -136,7 +140,7 @@ public class CurrencyController {
     boolean success = exchangeRateService.fetchBestRates();
 
     if (!success) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+      return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     return ResponseEntity.ok().build();
@@ -148,24 +152,29 @@ public class CurrencyController {
       tags = {"Currency"}
   )
   @ApiResponses(value = {
-      @ApiResponse(responseCode = "200", description = "Currencies deleted successfully"),
+      @ApiResponse(responseCode = "204", description = "Currencies deleted successfully"),
+      @ApiResponse(responseCode = "400", description = "Bad request"),
       @ApiResponse(responseCode = "404", description = "Currencies do not exist"),
   })
   @DeleteMapping
-  public ResponseEntity<Boolean> deleteCurrencies(
-      @NotEmpty @NotEmpty @RequestParam List<Currency> currencies) {
+  public ResponseEntity<Boolean> deleteCurrencies(@NotEmpty @RequestParam List<Currency> currencies) {
+
+    if (currencies == null) {
+      return ResponseEntity.badRequest().build();
+    }
 
     List<Currency> validCurrencies = currencies.stream()
         .filter(Objects::nonNull)
         .toList();
 
     if (validCurrencies.isEmpty()) {
-      throw new IllegalArgumentException("No valid currencies provided");
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
     }
 
-    log.info("method {} deletes currency from list in currencyService",
-        LoggingHelper.getCurrentMethod());
-    return ResponseEntity.ok(currencyService.deleteCurrencies(currencies));
+    log.info("method {} deletes currencies: {} from list in currencyService",
+        LoggingHelper.getCurrentMethod(), validCurrencies);
+
+    return ResponseEntity.status(HttpStatus.NO_CONTENT).body(currencyService.deleteCurrencies(validCurrencies));
   }
 
 }

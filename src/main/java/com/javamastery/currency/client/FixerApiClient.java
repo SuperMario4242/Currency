@@ -35,10 +35,10 @@ public class FixerApiClient implements ExternalClient {
             .build())
         .retrieve()
         .body(FixerClientResponse.class);
-    return Optional.ofNullable(getFixerResponseAdapter(fixerClientResponse));
+    return Optional.ofNullable(wrapResponseToFixerResponseAdapter(fixerClientResponse));
   }
 
-  private FixerResponseAdapter getFixerResponseAdapter(
+  private FixerResponseAdapter wrapResponseToFixerResponseAdapter(
       FixerClientResponse fixerClientResponse) {
     return new FixerResponseAdapter(fixerClientResponse);
   }
