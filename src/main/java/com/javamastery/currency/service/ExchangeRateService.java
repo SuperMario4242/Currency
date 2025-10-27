@@ -16,6 +16,7 @@ import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -52,9 +53,10 @@ public class ExchangeRateService {
       Currency toCurrency) {
 
     List<Currency> supportedCurrencies = currencyService.getCurrencies();
-    if (!supportedCurrencies.containsAll(List.of(fromCurrency, toCurrency))) {
+    if (!new HashSet<>(supportedCurrencies).containsAll(List.of(fromCurrency, toCurrency))) {
       throw new UnsupportedCurrenciesException("Given currencies not supported, supported currencies: " + supportedCurrencies );
     }
+
     ExchangeRateEntity fromCurrencyEntity = currencyCacheService.getExchangeRate(fromCurrency);
 
     ExchangeRateEntity toCurrencyEntity = currencyCacheService.getExchangeRate(toCurrency);

@@ -6,8 +6,10 @@ services:
       dockerfile: Dockerfile
     restart: always
     depends_on:
-      - postgres
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
     ports:
       - "8080:8080"
     environment:
@@ -29,7 +31,7 @@ services:
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: jdbc:postgresql://${DB_HOST}:${DB_PORT}/mydb
+      POSTGRES_DB: mydb
     env_file:
       - ".env"
     ports:
@@ -38,6 +40,11 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - app-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
   redis:
     image: 'redis:latest'
     container_name: redis-server2
