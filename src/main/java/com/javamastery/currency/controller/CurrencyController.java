@@ -49,11 +49,11 @@ public class CurrencyController {
   public ResponseEntity<List<Currency>> getCurrencies() {
     List<Currency> currencies = currencyService.getCurrencies();
 
-
     if (currencies.isEmpty()) {
       log.warn(
-          "Method {}: List of supported currencies is empty.",
-          LoggingHelper.getCurrentMethod());
+          "Method {}: List of supported currencies is empty:{}.",
+          LoggingHelper.getCurrentMethod(),
+          currencies);
       return ResponseEntity.noContent().build();
     }
 
@@ -77,7 +77,9 @@ public class CurrencyController {
       @RequestParam BigDecimal amount,
       @Schema(type = "string", example = "USD") @RequestParam Currency fromCurrency,
       @Schema(type = "string", example = "EUR") @RequestParam Currency toCurrency) {
-    log.info("method {} gets exchange rate ", LoggingHelper.getCurrentMethod());
+    log.info("Method {} gets exchange rate  amount:{}, fromCurrency:{}, toCurrency:{}",
+        LoggingHelper.getCurrentMethod(),
+        amount, fromCurrency, toCurrency);
     return exchangeRateService.getExchangeRate(amount, fromCurrency, toCurrency)
         .map(ResponseEntity::ok)
         .orElseGet(() -> ResponseEntity.notFound().build());
@@ -93,9 +95,11 @@ public class CurrencyController {
   })
   @GetMapping("/trends")
   public ResponseEntity<ExchangeRateTrendResponse> getTrends(
-      @Schema(type = "string", example = "USD") @RequestParam  Currency fromCurrency,
+      @Schema(type = "string", example = "USD") @RequestParam Currency fromCurrency,
       @Schema(type = "string", example = "EUR") @RequestParam Currency toCurrency,
       @RequestParam String period) {
+    log.info("Method {} gets trends of fromCurrency:{}, toCurrency:{} for period:{}",
+        LoggingHelper.getCurrentMethod(), fromCurrency, toCurrency, period);
     return currencyTrendsService.getTrends(fromCurrency, toCurrency, period)
         .map(ResponseEntity::ok)
         .orElseGet(() -> ResponseEntity.notFound().build());
@@ -111,7 +115,8 @@ public class CurrencyController {
       @ApiResponse(responseCode = "409", description = "Currencies already exist"),
   })
   @PostMapping
-  public ResponseEntity<Boolean> addCurrencies(@NotEmpty @ArraySchema(schema = @Schema(type = "string", example = "USD")) @RequestParam List<Currency> currencies) {
+  public ResponseEntity<Boolean> addCurrencies(
+      @NotEmpty @ArraySchema(schema = @Schema(type = "string", example = "USD")) @RequestParam List<Currency> currencies) {
 
     if (currencies == null) {
       return ResponseEntity.badRequest().build();
@@ -122,7 +127,8 @@ public class CurrencyController {
         .toList();
 
     if (validCurrencies.isEmpty()) {
-      log.warn("Method {}: Currencies are empty", LoggingHelper.getCurrentMethod());
+      log.warn("Method {}: Currencies are empty: {}", LoggingHelper.getCurrentMethod(),
+          validCurrencies);
       return ResponseEntity.badRequest().build();
     }
 
@@ -149,7 +155,7 @@ public class CurrencyController {
     boolean success = exchangeRateService.fetchBestRates();
 
     if (!success) {
-      log.warn("Method {} refresh currencies failed", LoggingHelper.getCurrentMethod());
+      log.warn("Method {} failed to fetch currencies", LoggingHelper.getCurrentMethod());
       return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
@@ -170,7 +176,8 @@ public class CurrencyController {
       @ApiResponse(responseCode = "404", description = "Currencies do not exist"),
   })
   @DeleteMapping
-  public ResponseEntity<Boolean> deleteCurrencies(@NotEmpty @ArraySchema(schema = @Schema(type = "string", example = "USD")) @RequestParam List<Currency> currencies) {
+  public ResponseEntity<Boolean> deleteCurrencies(
+      @NotEmpty @ArraySchema(schema = @Schema(type = "string", example = "USD")) @RequestParam List<Currency> currencies) {
 
     if (currencies == null) {
       return ResponseEntity.badRequest().build();
@@ -181,14 +188,16 @@ public class CurrencyController {
         .toList();
 
     if (validCurrencies.isEmpty()) {
-      log.warn("Method {}: Valid currencies are empty", LoggingHelper.getCurrentMethod());
+      log.warn("Method {}: Valid currencies are empty: {}", LoggingHelper.getCurrentMethod(),
+          validCurrencies);
       return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
     }
 
     log.info("Method {} deletes currencies: {} from list in currencyService",
         LoggingHelper.getCurrentMethod(), validCurrencies);
 
-    return ResponseEntity.status(HttpStatus.NO_CONTENT).body(currencyService.deleteCurrencies(validCurrencies));
+    return ResponseEntity.status(HttpStatus.NO_CONTENT)
+        .body(currencyService.deleteCurrencies(validCurrencies));
   }
 
 }
