@@ -18,6 +18,8 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Map;
+import java.util.TimeZone;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +47,11 @@ class FixerClientIntegrationTest {
     registry.add("FIXER_API_URL",
         () -> "http://" + fixerMock.getHost() + ":" + fixerMock.getMappedPort(8080));
     registry.add("FIXER_API_KEY", () -> "dummy-fixer-key");
+  }
+
+  @BeforeAll
+  static void setTimezone() {
+    TimeZone.setDefault(TimeZone.getTimeZone("Europe/Kyiv"));
   }
 
   @BeforeEach

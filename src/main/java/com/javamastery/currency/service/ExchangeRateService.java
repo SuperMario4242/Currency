@@ -9,10 +9,14 @@ import com.javamastery.currency.adapter.CurrencyResponseAdapter;
 import com.javamastery.currency.client.ExternalClient;
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.entity.ExchangeRateEntity;
+import com.javamastery.currency.exception.ExchangeRateNotAvailableException;
+import com.javamastery.currency.exception.UnsupportedCurrenciesException;
+import com.javamastery.currency.helper.LoggingHelper;
 import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,21 +37,32 @@ public class ExchangeRateService {
   private final List<ExternalClient> externalClients;
   private final ExchangeRateRepository exchangeRateRepository;
   private final CurrencyCacheService currencyCacheService;
+  private final CurrencyService currencyService;
 
   @Scheduled(fixedRate = 3600000)
-  public void getBestRates() {
+  public boolean fetchBestRates() {
     List<ExchangeRateEntity> exchangeRateEntities = getBestEurExchangeRate();
+    if (exchangeRateEntities.isEmpty()) {
+      return false;
+    }
     saveExchangeRates(exchangeRateEntities);
+    return true;
   }
 
-  public ExchangeRate getExchangeRate(BigDecimal amount, Currency fromCurrency,
+  public Optional<ExchangeRate> getExchangeRate(BigDecimal amount, Currency fromCurrency,
       Currency toCurrency) {
+
+    List<Currency> supportedCurrencies = currencyService.getCurrencies();
+    if (!new HashSet<>(supportedCurrencies).containsAll(List.of(fromCurrency, toCurrency))) {
+      throw new UnsupportedCurrenciesException("Given currencies not supported, supported currencies: " + supportedCurrencies );
+    }
+
     ExchangeRateEntity fromCurrencyEntity = currencyCacheService.getExchangeRate(fromCurrency);
 
     ExchangeRateEntity toCurrencyEntity = currencyCacheService.getExchangeRate(toCurrency);
 
     if (fromCurrencyEntity == null || toCurrencyEntity == null) {
-      throw new IllegalArgumentException("Exchange rate not available for given currencies");
+      throw new ExchangeRateNotAvailableException("Exchange rate not available for given currencies");
     }
 
     BigDecimal fromRate = fromCurrencyEntity.getRate();
@@ -58,18 +73,20 @@ public class ExchangeRateService {
     BigDecimal rate = amount.multiply(conversionRate)
         .setScale(toCurrency.getDefaultFractionDigits(), RoundingMode.HALF_UP);
 
-    return ExchangeRate
+    return Optional.ofNullable(
+        ExchangeRate
         .builder()
         .amount(amount)
         .fromCurrency(fromCurrency)
         .toCurrency(toCurrency)
         .rate(rate)
-        .build();
+        .build());
   }
 
   public List<ExchangeRateEntity> getBestEurExchangeRate() {
     log.info(
-        "class CurrencyService method getExternalClientsResponses as CurrencyResponseAdapter and inserts into List of ExchangeRateEntity with best rates");
+        "Method {} as CurrencyResponseAdapter and inserts into List of ExchangeRateEntity with best rates",
+        LoggingHelper.getCurrentMethod());
     List<ExchangeRateEntity> allRates = externalClients.stream()
         .map(ExternalClient::getClientResponse)
         .flatMap(Optional::stream)
@@ -83,7 +100,8 @@ public class ExchangeRateService {
                 toList(),
                 list -> list.stream()
                     .max(comparing(rate -> normalizeToCanonical(rate, allRates)))
-                    .orElseThrow(() -> new IllegalStateException("Empty rate list during best rate"))
+                    .orElseThrow(
+                        () -> new ExchangeRateNotAvailableException("Empty rate list during best rate"))
             )
         ));
 

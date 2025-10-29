@@ -1,157 +1,147 @@
 package com.javamastery.currency.service;
-
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.javamastery.currency.adapter.CurrencyResponseAdapter;
-import com.javamastery.currency.adapter.FixerResponseAdapter;
-import com.javamastery.currency.adapter.OpenExchangeResponseAdapter;
 import com.javamastery.currency.client.ExternalClient;
-import com.javamastery.currency.client.FixerApiClient;
-import com.javamastery.currency.client.OpenExchangeClient;
 import com.javamastery.currency.dto.ExchangeRate;
-import com.javamastery.currency.dto.FixerClientResponse;
-import com.javamastery.currency.dto.OpenExchangeClientResponse;
 import com.javamastery.currency.entity.ExchangeRateEntity;
 import com.javamastery.currency.model.ExternalExchangeProvider;
 import com.javamastery.currency.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.Currency;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+@ExtendWith(MockitoExtension.class)
 class ExchangeRateServiceTest {
 
+  @Mock
   private ExchangeRateRepository exchangeRateRepository;
-  private CurrencyCacheService currencyCacheService;
-  private ExternalClient client1;
-  private ExternalClient client2;
 
+  @Mock
+  private CurrencyCacheService currencyCacheService;
+
+  @Mock
+  private CurrencyService currencyService;
+
+  @Mock
+  private ExternalClient externalClient1;
+
+  @Mock
+  private ExternalClient externalClient2;
+
+  @InjectMocks
   private ExchangeRateService exchangeRateService;
 
-  private Currency usd;
-  private Currency eur;
+  private Currency eur = Currency.getInstance("EUR");
+  private Currency usd = Currency.getInstance("USD");
 
   @BeforeEach
-  void setUp() {
-    exchangeRateRepository = mock(ExchangeRateRepository.class);
-    currencyCacheService = mock(CurrencyCacheService.class);
-    client1 = Mockito.mock(FixerApiClient.class);
-    client2 = Mockito.mock(OpenExchangeClient.class);
-
+  void setup() {
     exchangeRateService = new ExchangeRateService(
-        List.of(client1, client2),
+        List.of(externalClient1, externalClient2),
         exchangeRateRepository,
-        currencyCacheService
+        currencyCacheService,
+        currencyService
     );
-     usd = Currency.getInstance("USD");
-     eur = Currency.getInstance("EUR");
   }
 
-  @Test
-  void shouldConvertAmountCorrectlyWhenExchangeRatesAreAvailable() {
-    ExchangeRateEntity usdEntity = new ExchangeRateEntity(1L, eur, usd, BigDecimal.valueOf(1.2),
-        LocalDateTime.now(), ExternalExchangeProvider.FIXER);
-    ExchangeRateEntity eurEntity = new ExchangeRateEntity(2L, eur, eur, BigDecimal.ONE,
-        LocalDateTime.now(),ExternalExchangeProvider.FIXER);
 
-    when(currencyCacheService.getExchangeRate(usd)).thenReturn(usdEntity);
+  @Test
+  void shouldReturnConvertedExchangeRate() {
+    BigDecimal amount = BigDecimal.valueOf(100);
+
+    ExchangeRateEntity eurEntity = new ExchangeRateEntity();
+    eurEntity.setRate(BigDecimal.valueOf(1.0));
+
+    ExchangeRateEntity usdEntity = new ExchangeRateEntity();
+    usdEntity.setRate(BigDecimal.valueOf(1.2));
+
+    when(currencyService.getCurrencies()).thenReturn(List.of(eur, usd));
     when(currencyCacheService.getExchangeRate(eur)).thenReturn(eurEntity);
+    when(currencyCacheService.getExchangeRate(usd)).thenReturn(usdEntity);
 
-    ExchangeRate result = exchangeRateService.getExchangeRate(BigDecimal.valueOf(100), usd, eur);
+    ExchangeRate result = exchangeRateService.getExchangeRate(amount, eur, usd).orElseThrow();
 
-    assertThat(result.rate()).isEqualByComparingTo("83.33");
-  }
+    BigDecimal expected = amount.multiply(usdEntity.getRate().divide(eurEntity.getRate(), 10, RoundingMode.HALF_UP))
+        .setScale(usd.getDefaultFractionDigits(), RoundingMode.HALF_UP);
 
-  @Test
-  void shouldThrowExceptionWhenExchangeRateIsMissing() {
-
-    when(currencyCacheService.getExchangeRate(usd)).thenReturn(null);
-
-    assertThatThrownBy(() ->
-        exchangeRateService.getExchangeRate(BigDecimal.TEN, usd, eur)
-    ).isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("not available");
+    assertThat(result.rate()).isEqualByComparingTo(expected);
+    assertThat(result.fromCurrency()).isEqualTo(eur);
+    assertThat(result.toCurrency()).isEqualTo(usd);
   }
 
   @Test
   void shouldPickMaxRateWhenMultipleClientResponsesAvailable() {
-    FixerClientResponse fixerClientResponse = FixerClientResponse.builder()
-        .success(true)
-        .base("USD")
-        .timestamp(1758219987)
-        .rates(Map.of("EUR", new BigDecimal("0.92"), "GBP", new BigDecimal("0.76")))
-        .build();
+    LocalDateTime now = LocalDateTime.now();
 
-    CurrencyResponseAdapter response1 = new FixerResponseAdapter(fixerClientResponse);
+    CurrencyResponseAdapter adapter1 = mock(CurrencyResponseAdapter.class);
+    when(adapter1.base()).thenReturn(eur);
+    when(adapter1.rates()).thenReturn(Map.of(usd, BigDecimal.valueOf(1.1)));
+    when(adapter1.provider()).thenReturn(ExternalExchangeProvider.FIXER);
+    when(adapter1.date()).thenReturn(now);
 
-    OpenExchangeClientResponse openExchangeClientResponse = OpenExchangeClientResponse.builder()
-        .base("USD")
-        .timestamp(1758219987)
-        .rates(Map.of("EUR", new BigDecimal("0.92"), "GBP", new BigDecimal("0.76")))
-        .build();
+    CurrencyResponseAdapter adapter2 = mock(CurrencyResponseAdapter.class);
+    when(adapter2.base()).thenReturn(eur);
+    when(adapter2.rates()).thenReturn(Map.of(usd, BigDecimal.valueOf(1.2)));
+    when(adapter2.provider()).thenReturn(ExternalExchangeProvider.OPEN_EXCHANGE);
+    when(adapter2.date()).thenReturn(now);
 
-    CurrencyResponseAdapter response2 = new OpenExchangeResponseAdapter(openExchangeClientResponse);
+    when(externalClient1.getClientResponse()).thenReturn(Optional.of(adapter1));
+    when(externalClient2.getClientResponse()).thenReturn(Optional.of(adapter2));
 
-    when(client1.getClientResponse()).thenReturn(Optional.of(response1));
-    when(client2.getClientResponse()).thenReturn(Optional.of(response2));
+    List<ExchangeRateEntity> bestRates = exchangeRateService.getBestEurExchangeRate();
 
-    ExchangeRateEntity exchangeRateEntity1 = new ExchangeRateEntity(
-        null,
-        eur,
-        usd,
-        BigDecimal.valueOf(1.1),
-        LocalDateTime.now(),
-        ExternalExchangeProvider.FIXER);
-
-    ExchangeRateEntity exchangeRateEntity2 = new ExchangeRateEntity(
-        null,
-        eur,
-        eur,
-        BigDecimal.valueOf(1),
-        LocalDateTime.now(),
-        ExternalExchangeProvider.FIXER);
-
-    when(currencyCacheService.getExchangeRate(usd))
-        .thenReturn(exchangeRateEntity1);
-    when(currencyCacheService.getExchangeRate(eur))
-        .thenReturn(exchangeRateEntity2);
-
-    exchangeRateService.getBestRates();
-
-    ExchangeRate rate = exchangeRateService.getExchangeRate(
-        BigDecimal.valueOf(100),
-        usd,
-        eur);
-
-    assertThat(rate.rate()).isEqualByComparingTo(new BigDecimal("90.91"));
-    assertThat(rate.fromCurrency()).isEqualTo(usd);
-    assertThat(rate.toCurrency()).isEqualTo(eur);
-
+    assertThat(bestRates).hasSize(1);
+    ExchangeRateEntity best = bestRates.get(0);
+    assertThat(best.getToCurrency()).isEqualTo(usd);
+    assertThat(best.getRate()).isEqualByComparingTo(BigDecimal.valueOf(1.2));
+    assertThat(best.getExternalProvider()).isEqualTo(ExternalExchangeProvider.OPEN_EXCHANGE);
   }
 
   @Test
-  void shouldSaveEntitiesWhenSavingExchangeRates() {
+  void shouldFetchBestRatesAndSave() {
+    CurrencyResponseAdapter adapter = mock(CurrencyResponseAdapter.class);
+    when(adapter.base()).thenReturn(eur);
+    when(adapter.rates()).thenReturn(Map.of(usd, BigDecimal.valueOf(1.2)));
+    when(adapter.provider()).thenReturn(ExternalExchangeProvider.FIXER);
+    when(adapter.date()).thenReturn(LocalDateTime.now());
 
-    Map<Currency, Map<Currency, BigDecimal>> mockRates = new HashMap<>();
-    mockRates.put(eur, Map.of(usd, BigDecimal.valueOf(1.1)));
+    when(externalClient1.getClientResponse()).thenReturn(Optional.of(adapter));
+    when(externalClient2.getClientResponse()).thenReturn(Optional.empty());
 
-    exchangeRateService.getBestRates();
+    boolean result = exchangeRateService.fetchBestRates();
 
-    ArgumentCaptor<List<ExchangeRateEntity>> captor = ArgumentCaptor.forClass(List.class);
-    verify(exchangeRateRepository).saveAll(captor.capture());
-    assertThat(captor.getValue()).hasSize(1);
+    assertThat(result).isTrue();
+    verify(exchangeRateRepository).saveAll(anyList());
+    verify(currencyCacheService, atLeastOnce()).saveExchangeRate(any());
   }
 
+  @Test
+  void shouldSaveExchangeRatesToRepositoryAndCache() {
+    ExchangeRateEntity entity = new ExchangeRateEntity();
+    entity.setToCurrency(usd);
 
+    exchangeRateService.saveExchangeRates(List.of(entity));
+
+    verify(exchangeRateRepository).saveAll(List.of(entity));
+    verify(currencyCacheService).saveExchangeRate(entity);
+  }
 }

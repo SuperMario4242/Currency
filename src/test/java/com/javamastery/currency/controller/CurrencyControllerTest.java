@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
 
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -72,8 +73,7 @@ class CurrencyControllerTest {
         true);
     mockMvc.perform(post("/api/v1/currency")
             .param("currencies", "USD,EUR"))
-        .andExpect(status().isOk())
-        .andExpect(content().string("Currencies [USD, EUR] added successfully"));
+        .andExpect(status().isCreated());
   }
 
   @Test
@@ -86,7 +86,7 @@ class CurrencyControllerTest {
         true);
     mockMvc.perform(delete("/api/v1/currency").param("currencies", "USD,EUR"))
         .andExpect(status().isOk())
-        .andExpect(content().string("Currencies [USD,EUR] deleted successfully"));
+        .andExpect(content().string(String.valueOf(true)));
   }
 
   @Test
@@ -103,7 +103,7 @@ class CurrencyControllerTest {
         BigDecimal.valueOf(100),
         Currency.getInstance("USD"),
         Currency.getInstance("EUR")))
-        .thenReturn(rate);
+        .thenReturn(Optional.ofNullable(rate));
 
     String jsonResponse = objectMapper.writeValueAsString(rate);
 
@@ -117,9 +117,11 @@ class CurrencyControllerTest {
 
   @Test
   void shouldCallServiceWhenRefreshingCurrencies() throws Exception {
+
+    when(exchangeRateService.fetchBestRates()).thenReturn(true);
     mockMvc.perform(post("/api/v1/currency/refresh"))
         .andExpect(status().isOk());
-    verify(exchangeRateService).getBestRates();
+    verify(exchangeRateService).fetchBestRates();
   }
 
   @Test
@@ -134,7 +136,8 @@ class CurrencyControllerTest {
         .build();
 
     when(currencyTrendsService.getTrends(Currency.getInstance("USD"),
-        Currency.getInstance("EUR"), "12H")).thenReturn(exchangeRateTrendResponse);
+        Currency.getInstance("EUR"), "12H")).thenReturn(
+        Optional.ofNullable(exchangeRateTrendResponse));
     String jsonResponse = objectMapper.writeValueAsString(exchangeRateTrendResponse);
 
     mockMvc.perform(get("/api/v1/currency/trends")

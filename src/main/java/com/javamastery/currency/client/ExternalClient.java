@@ -6,4 +6,5 @@ import java.util.Optional;
 public interface ExternalClient {
 
   Optional<CurrencyResponseAdapter> getClientResponse();
+
 }

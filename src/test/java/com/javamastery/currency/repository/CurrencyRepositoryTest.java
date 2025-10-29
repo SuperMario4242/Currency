@@ -3,7 +3,7 @@ package com.javamastery.currency.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.javamastery.currency.entity.CurrencyEntity;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Currency;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -25,11 +25,11 @@ class CurrencyRepositoryTest {
 
     CurrencyEntity usd = new CurrencyEntity();
     usd.setCurrency(Currency.getInstance("USD"));
-    usd.setCreatedAt(Instant.now());
+    usd.setCreatedAt(LocalDateTime.now());
 
     CurrencyEntity eur = new CurrencyEntity();
     eur.setCurrency(Currency.getInstance("EUR"));
-    eur.setCreatedAt(Instant.now());
+    eur.setCreatedAt(LocalDateTime.now());
 
     currencyRepository.saveAll(List.of(usd, eur));
 
@@ -45,11 +45,11 @@ class CurrencyRepositoryTest {
 
     CurrencyEntity usd = new CurrencyEntity();
     usd.setCurrency(Currency.getInstance("USD"));
-    usd.setCreatedAt(Instant.now());
+    usd.setCreatedAt(LocalDateTime.now());
 
     CurrencyEntity eur = new CurrencyEntity();
     eur.setCurrency(Currency.getInstance("EUR"));
-    eur.setCreatedAt(Instant.now());
+    eur.setCreatedAt(LocalDateTime.now());
 
     currencyRepository.saveAll(List.of(usd, eur));
 
