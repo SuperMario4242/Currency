@@ -2,6 +2,7 @@ package com.javamastery.currency.controller;
 
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
+import com.javamastery.currency.security.SecurityConfiguration;
 import com.javamastery.currency.service.CurrencyService;
 import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
@@ -9,11 +10,15 @@ import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +34,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 @Testcontainers
 @Transactional
+@Import(SecurityConfiguration.class)
+@ActiveProfiles("test")
 class CurrencyControllerIntegrationTest {
 
   @Autowired
@@ -46,8 +53,19 @@ class CurrencyControllerIntegrationTest {
   @Autowired
   private ObjectMapper objectMapper;
 
+  @BeforeAll
+  static void setUpTrustStore() {
+    System.setProperty("javax.net.ssl.trustStore", "src/main/resources/certs/truststore.jks");
+    System.setProperty("javax.net.ssl.trustStorePassword", "changeit");
+  }
+
   @Test
+  @WithMockUser
   void shouldReturnAllCurrenciesAsJsonWhenGetCurrenciesIsCalled() throws Exception {
+    Currency usd = Currency.getInstance("USD");
+    Currency eur = Currency.getInstance("EUR");
+    currencyService.addCurrencies(List.of(usd, eur));
+
     List<Currency> currencies = currencyService.getCurrencies();
     String expectedJson = objectMapper.writeValueAsString(currencies);
     mockMvc.perform(get("/api/v1/currency")
@@ -57,7 +75,11 @@ class CurrencyControllerIntegrationTest {
   }
 
   @Test
+  @WithMockUser
   void shouldReturnExpectedExchangeRateWhenGetExchangeRatesIsCalled() throws Exception {
+    Currency usd = Currency.getInstance("USD");
+    Currency eur = Currency.getInstance("EUR");
+    currencyService.addCurrencies(List.of(usd, eur));
     exchangeRateService.fetchBestRates();
     Optional<ExchangeRate> currencies = exchangeRateService.getExchangeRate(
         BigDecimal.valueOf(100),
@@ -73,6 +95,7 @@ class CurrencyControllerIntegrationTest {
   }
 
   @Test
+  @WithMockUser(username = "user", roles = {"ADMIN"})
   void shouldAddCurrencyWhenValidCurrencyIsProvided() throws Exception {
     currencyService.deleteAllCurrencies();
     mockMvc.perform(post("/api/v1/currency")
@@ -81,23 +104,34 @@ class CurrencyControllerIntegrationTest {
   }
 
   @Test
+  @WithMockUser(username = "user", roles = {"ADMIN"})
   void shouldFailWhenCurrencyAlreadyExists() throws Exception {
+    currencyService.addCurrencies(List.of(Currency.getInstance("USD")));
     mockMvc.perform(post("/api/v1/currency")
             .param("currencies", "USD"))
         .andExpect(status().isConflict());
   }
 
   @Test
+  @WithMockUser(username = "user", roles = {"ADMIN"})
   void shouldAddCurrencyAndDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
+    Currency usd = Currency.getInstance("USD");
+    Currency eur = Currency.getInstance("EUR");
+    currencyService.addCurrencies(List.of(usd, eur));
     mockMvc.perform(delete("/api/v1/currency")
             .param("currencies", "USD,EUR"))
-        .andExpect(status().isOk());
+        .andExpect(status().isNoContent());
   }
 
   @Test
+  @WithMockUser(username = "user", roles = {"ADMIN","PREMIUM_USER"})
   void shouldReturnExchangeRateTrendResponseWhenApiIsCalledWithProperFromAndToCurrencyAndPeriod()
       throws Exception {
 
+    Currency usd = Currency.getInstance("USD");
+    Currency eur = Currency.getInstance("EUR");
+    currencyService.addCurrencies(List.of(usd, eur));
+    exchangeRateService.fetchBestRates();
     Optional<ExchangeRateTrendResponse> exchangeRateTrendResponse = currencyTrendsService.getTrends(
         Currency.getInstance("USD"),
         Currency.getInstance("EUR"), "12H");

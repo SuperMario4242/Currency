@@ -3,6 +3,7 @@ package com.javamastery.currency.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.javamastery.currency.dto.ExchangeRate;
 import com.javamastery.currency.dto.ExchangeRateTrendResponse;
+import com.javamastery.currency.security.SecurityConfiguration;
 import com.javamastery.currency.service.CurrencyService;
 import com.javamastery.currency.service.CurrencyTrendsService;
 import com.javamastery.currency.service.ExchangeRateService;
@@ -15,6 +16,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -27,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CurrencyController.class)
+@Import(SecurityConfiguration.class)
 class CurrencyControllerTest {
 
   @Autowired
@@ -45,6 +49,7 @@ class CurrencyControllerTest {
   private CurrencyTrendsService  currencyTrendsService;
 
   @Test
+  @WithMockUser
   void shouldReturnAllCurrenciesAsJsonWhenGetCurrenciesIsCalled() throws Exception {
     List<Currency> currencies = new ArrayList<>();
     currencies.add(Currency.getInstance("CAD"));
@@ -62,6 +67,7 @@ class CurrencyControllerTest {
   }
 
   @Test
+  @WithMockUser(username = "user", roles = {"ADMIN"})
   void shouldAddCurrencyWhenValidCurrencyIsProvided() throws Exception {
 
     List<Currency> currencies = List.of(
@@ -77,6 +83,7 @@ class CurrencyControllerTest {
   }
 
   @Test
+  @WithMockUser(username = "user", roles = {"ADMIN"})
   void shouldDeleteCurrencyWhenValidCurrencyIsProvided() throws Exception {
     List<Currency> currencies = List.of(
         Currency.getInstance("USD"),
@@ -85,11 +92,12 @@ class CurrencyControllerTest {
     when(currencyService.deleteCurrencies(currencies)).thenReturn(
         true);
     mockMvc.perform(delete("/api/v1/currency").param("currencies", "USD,EUR"))
-        .andExpect(status().isOk())
+        .andExpect(status().isNoContent())
         .andExpect(content().string(String.valueOf(true)));
   }
 
   @Test
+  @WithMockUser
   void shouldReturnExchangeRateWhenApiIsCalledWithProperFromAndToCurrencyAndAmount()
       throws Exception {
     ExchangeRate rate = ExchangeRate.builder()
@@ -116,6 +124,7 @@ class CurrencyControllerTest {
   }
 
   @Test
+  @WithMockUser(username = "admin", roles = {"ADMIN"})
   void shouldCallServiceWhenRefreshingCurrencies() throws Exception {
 
     when(exchangeRateService.fetchBestRates()).thenReturn(true);
@@ -125,6 +134,7 @@ class CurrencyControllerTest {
   }
 
   @Test
+  @WithMockUser(username = "user", roles = {"ADMIN","PREMIUM_USER"})
   void shouldReturnExchangeRateTrendResponseWhenApiIsCalledWithProperFromAndToCurrencyAndPeriod()
       throws Exception {
 

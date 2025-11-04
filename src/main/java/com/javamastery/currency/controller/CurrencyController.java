@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -91,9 +92,12 @@ public class CurrencyController {
   )
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Trend is computed"),
+      @ApiResponse(responseCode = "401", description = "Unauthorized"),
+      @ApiResponse(responseCode = "403", description = "Forbidden if role not admin or premium_user"),
       @ApiResponse(responseCode = "404", description = "Trend is not available")
   })
   @GetMapping("/trends")
+  @PreAuthorize("hasAnyRole('ADMIN','PREMIUM_USER')")
   public ResponseEntity<ExchangeRateTrendResponse> getTrends(
       @Schema(type = "string", example = "USD") @RequestParam Currency fromCurrency,
       @Schema(type = "string", example = "EUR") @RequestParam Currency toCurrency,
@@ -112,9 +116,12 @@ public class CurrencyController {
   @ApiResponses(value = {
       @ApiResponse(responseCode = "201", description = "Currencies added successfully"),
       @ApiResponse(responseCode = "400", description = "Bad request"),
+      @ApiResponse(responseCode = "401", description = "Unauthorized"),
+      @ApiResponse(responseCode = "403", description = "Forbidden if role not admin"),
       @ApiResponse(responseCode = "409", description = "Currencies already exist"),
   })
   @PostMapping
+  @PreAuthorize("hasRole('ADMIN')")
   public ResponseEntity<Boolean> addCurrencies(
       @NotEmpty @ArraySchema(schema = @Schema(type = "string", example = "USD")) @RequestParam List<Currency> currencies) {
 
@@ -148,8 +155,11 @@ public class CurrencyController {
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Latest currencies fetched successfully"),
       @ApiResponse(responseCode = "204", description = "No currencies found from external APIs"),
+      @ApiResponse(responseCode = "401", description = "Unauthorized"),
+      @ApiResponse(responseCode = "403", description = "Forbidden if role not admin")
   })
   @PostMapping("/refresh")
+  @PreAuthorize("hasRole('ADMIN')")
   public ResponseEntity<Void> refreshCurrencies() {
 
     boolean success = exchangeRateService.fetchBestRates();
@@ -173,9 +183,12 @@ public class CurrencyController {
   @ApiResponses(value = {
       @ApiResponse(responseCode = "204", description = "Currencies deleted successfully"),
       @ApiResponse(responseCode = "400", description = "Bad request"),
+      @ApiResponse(responseCode = "401", description = "Unauthorized"),
+      @ApiResponse(responseCode = "403", description = "Forbidden if role not admin"),
       @ApiResponse(responseCode = "404", description = "Currencies do not exist"),
   })
   @DeleteMapping
+  @PreAuthorize("hasRole('ADMIN')")
   public ResponseEntity<Boolean> deleteCurrencies(
       @NotEmpty @ArraySchema(schema = @Schema(type = "string", example = "USD")) @RequestParam List<Currency> currencies) {
 
