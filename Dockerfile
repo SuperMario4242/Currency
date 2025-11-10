@@ -12,6 +12,8 @@ WORKDIR /app
 
 COPY --from=builder /app/target/*.jar app.jar
 
+COPY src/main/resources/certs/truststore.jks certs/truststore.jks
+
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Djavax.net.ssl.trustStore=/app/certs/truststore.jks -Djavax.net.ssl.trustStorePassword=changeit -jar app.jar"]

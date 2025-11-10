@@ -13,6 +13,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+        JAVA_OPTS: -Djavax.net.ssl.trustStore=/app/truststore.jks -Djavax.net.ssl.trustStorePassword=changeit
         SPRING_DATASOURCE_URL: jdbc:postgresql://${DB_HOST}:${DB_PORT}/mydb
         SPRING_DATASOURCE_USERNAME: ${DB_USER}
         SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
@@ -20,10 +21,26 @@ services:
         SPRING_REDIS_PORT: 6379
         FIXER_API_KEY: ${FIXER_API_KEY}
         OPEN_EXCHANGE_RATES_API_KEY: ${OPEN_EXCHANGE_RATES_API_KEY}
-        SPRING_SECURITY_USER_NAME: ${SPRING_SECURITY_USER_NAME}
-        SPRING_SECURITY_USER_PASSWORD: ${SPRING_SECURITY_USER_PASSWORD}
     env_file:
       - ".env"
+    volumes:
+      - ./truststore.jks:/app/truststore.jks
+    networks:
+      - app-network
+  currency-exchange-rate-provider1:
+    build:
+      context: currency-exchange-rate-provider1
+      dockerfile: Dockerfile
+    ports:
+      - '8081:8080'
+    networks:
+      - app-network
+  currency-exchange-rate-provider2:
+    build:
+      context: currency-exchange-rate-provider2
+      dockerfile: Dockerfile
+    ports:
+      - '8082:8080'
     networks:
       - app-network
   postgres:
