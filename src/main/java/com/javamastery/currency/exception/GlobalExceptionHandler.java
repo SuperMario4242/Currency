@@ -3,6 +3,7 @@ package com.javamastery.currency.exception;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -15,14 +16,18 @@ public class GlobalExceptionHandler {
       CurrenciesDoNotExistException.class,
       ExchangeRateNotAvailableException.class,
       UnsupportedCurrenciesException.class,
+      UsernameNotFoundException.class
   })
   public ResponseEntity<String> handleCurrenciesNotExistAndExchangeRateAndTrendNotAvailableExceptions(
       RuntimeException e) {
     return buildErrorResponse(e, HttpStatus.NOT_FOUND, e.getMessage());
   }
 
-  @ExceptionHandler(CurrenciesAlreadyExistException.class)
-  public ResponseEntity<String> handleCurrenciesAlreadyExistException(CurrenciesAlreadyExistException e) {
+  @ExceptionHandler({
+      CurrenciesAlreadyExistException.class,
+      UserAlreadyExistException.class,
+  })
+  public ResponseEntity<String> handleCurrenciesAlreadyExistException(RuntimeException  e) {
     return buildErrorResponse(e, HttpStatus.CONFLICT, e.getMessage());
   }
 

@@ -14,6 +14,12 @@ public class RestClientConfiguration {
   @Value("${OPEN_EXCHANGE_RATES_URL}")
   private String openExchangeBaseUrl;
 
+  @Value("${EXCHANGE_RATE1_URL}")
+  private String exchangeRate1BaseUrl;
+
+  @Value("${EXCHANGE_RATE2_URL}")
+  private String exchangeRate2BaseUrl;
+
   @Bean
   public RestClient fixerApiRestClient() {
     return RestClient.builder()
@@ -25,6 +31,20 @@ public class RestClientConfiguration {
   public RestClient openExchangeApiRestClient() {
     return RestClient.builder()
         .baseUrl(openExchangeBaseUrl)
+        .build();
+  }
+
+  @Bean
+  public RestClient exchangeRateProvider1ApiRestClient() {
+    return RestClient.builder()
+        .baseUrl(exchangeRate1BaseUrl)
+        .build();
+  }
+
+  @Bean
+  public RestClient exchangeRateProvider2ApiRestClient() {
+    return RestClient.builder()
+        .baseUrl(exchangeRate2BaseUrl)
         .build();
   }
 

@@ -11,13 +11,15 @@ import java.util.Currency;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 @DataJpaTest(properties = {
-    "spring.liquibase.enabled=false"
+    "spring.liquibase.enabled=false",
+    "spring.jpa.hibernate.ddl-auto=create-drop"
 })
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2)
 class ExchangeRateRepositoryTest {
 
   @Autowired
@@ -51,7 +53,7 @@ class ExchangeRateRepositoryTest {
         eur, usd);
 
     assertThat(result).isPresent();
-    assertThat(result.get().getRate()).isEqualByComparingTo("1.1700000000");
+    assertThat(result.get().getRate()).isEqualByComparingTo("1.3");
   }
 
   @Test
@@ -84,7 +86,7 @@ class ExchangeRateRepositoryTest {
         .findFirstByFromCurrencyAndToCurrencyAndTimestampAfter(eur, usd, now.minus(60, ChronoUnit.DAYS));
 
     assertThat(result).isPresent();
-    assertThat(result.get().getRate()).isEqualByComparingTo("1.1723934177");
+    assertThat(result.get().getRate()).isEqualByComparingTo("1.5");
   }
 
 }

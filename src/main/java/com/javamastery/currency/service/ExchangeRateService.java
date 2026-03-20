@@ -19,6 +19,7 @@ import java.util.Currency;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -106,17 +107,9 @@ public class ExchangeRateService {
         ));
 
     return bestRates.entrySet().stream()
-        .map(entry -> {
-          ExchangeRateEntity best = entry.getValue();
-          ExchangeRateEntity entity = new ExchangeRateEntity();
-          entity.setFromCurrency(CANONICAL_BASE);
-          entity.setToCurrency(entry.getKey());
-          entity.setRate(normalizeToCanonical(best, allRates).setScale(
-              entry.getKey().getDefaultFractionDigits(), RoundingMode.HALF_UP));
-          entity.setTimestamp(best.getTimestamp());
-          entity.setExternalProvider(best.getExternalProvider());
-          return entity;
-        })
+        .map(entry ->
+          getExchangeRateEntity(entry, allRates)
+        )
         .toList();
   }
 
@@ -127,15 +120,9 @@ public class ExchangeRateService {
 
   private Stream<ExchangeRateEntity> mapToExchangeRateEntities(CurrencyResponseAdapter response) {
     return response.rates().entrySet().stream()
-        .map(entry -> {
-          ExchangeRateEntity entity = new ExchangeRateEntity();
-          entity.setFromCurrency(response.base());
-          entity.setToCurrency(entry.getKey());
-          entity.setRate(entry.getValue());
-          entity.setTimestamp(response.date());
-          entity.setExternalProvider(response.provider());
-          return entity;
-        });
+        .map(entry ->
+          getExchangeRateEntity(response, entry)
+        );
   }
 
   private BigDecimal normalizeToCanonical(ExchangeRateEntity rate,
@@ -155,4 +142,28 @@ public class ExchangeRateService {
             "Missing conversion path from " + rate.getFromCurrency() + " to " + CANONICAL_BASE));
   }
 
+  private ExchangeRateEntity getExchangeRateEntity(Entry<Currency, ExchangeRateEntity> entry,
+      List<ExchangeRateEntity> allRates) {
+    ExchangeRateEntity best = entry.getValue();
+    return ExchangeRateEntity.builder()
+        .fromCurrency(CANONICAL_BASE)
+        .toCurrency(entry.getKey())
+        .rate(normalizeToCanonical(best, allRates).setScale(
+            entry.getKey().getDefaultFractionDigits(), RoundingMode.HALF_UP))
+        .timestamp(best.getTimestamp())
+        .externalProvider(best.getExternalProvider())
+        .build();
+  }
+
+  private static ExchangeRateEntity getExchangeRateEntity(CurrencyResponseAdapter response,
+      Entry<Currency, BigDecimal> entry) {
+    return ExchangeRateEntity.builder()
+        .fromCurrency(response.base())
+        .toCurrency(entry.getKey())
+        .rate(entry.getValue())
+        .timestamp(response.date())
+        .externalProvider(response.provider())
+        .build();
+  }
+  
 }
